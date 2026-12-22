@@ -1,0 +1,792 @@
+{
+ "duration": 52.718,
+ "words": [
+  {
+   "word": "A",
+   "start": 0.0,
+   "end": 0.32
+  },
+  {
+   "word": "fridge",
+   "start": 0.32,
+   "end": 0.62
+  },
+  {
+   "word": "doesn't",
+   "start": 0.62,
+   "end": 1.16
+  },
+  {
+   "word": "actually",
+   "start": 1.16,
+   "end": 1.56
+  },
+  {
+   "word": "make",
+   "start": 1.56,
+   "end": 1.82
+  },
+  {
+   "word": "cold",
+   "start": 1.82,
+   "end": 2.24
+  },
+  {
+   "word": "air.",
+   "start": 2.24,
+   "end": 2.6
+  },
+  {
+   "word": "It",
+   "start": 3.12,
+   "end": 3.3
+  },
+  {
+   "word": "pulls",
+   "start": 3.3,
+   "end": 3.58
+  },
+  {
+   "word": "heat",
+   "start": 3.58,
+   "end": 3.92
+  },
+  {
+   "word": "out",
+   "start": 3.92,
+   "end": 4.24
+  },
+  {
+   "word": "and",
+   "start": 4.24,
+   "end": 4.46
+  },
+  {
+   "word": "dumps",
+   "start": 4.46,
+   "end": 4.82
+  },
+  {
+   "word": "it",
+   "start": 4.82,
+   "end": 4.9
+  },
+  {
+   "word": "into",
+   "start": 4.9,
+   "end": 5.04
+  },
+  {
+   "word": "your",
+   "start": 5.04,
+   "end": 5.2
+  },
+  {
+   "word": "kitchen.",
+   "start": 5.2,
+   "end": 5.52
+  },
+  {
+   "word": "Open",
+   "start": 6.2,
+   "end": 6.5
+  },
+  {
+   "word": "the",
+   "start": 6.5,
+   "end": 6.7
+  },
+  {
+   "word": "walls",
+   "start": 6.7,
+   "end": 7.1
+  },
+  {
+   "word": "and",
+   "start": 7.1,
+   "end": 7.56
+  },
+  {
+   "word": "you'll",
+   "start": 7.56,
+   "end": 7.74
+  },
+  {
+   "word": "find",
+   "start": 7.74,
+   "end": 7.98
+  },
+  {
+   "word": "a",
+   "start": 7.98,
+   "end": 8.18
+  },
+  {
+   "word": "sealed",
+   "start": 8.18,
+   "end": 8.54
+  },
+  {
+   "word": "loop",
+   "start": 8.54,
+   "end": 8.92
+  },
+  {
+   "word": "of",
+   "start": 8.92,
+   "end": 9.1
+  },
+  {
+   "word": "liquid",
+   "start": 9.1,
+   "end": 9.42
+  },
+  {
+   "word": "tucked",
+   "start": 9.42,
+   "end": 9.82
+  },
+  {
+   "word": "behind",
+   "start": 9.82,
+   "end": 10.28
+  },
+  {
+   "word": "insulated",
+   "start": 10.28,
+   "end": 11.06
+  },
+  {
+   "word": "panels.",
+   "start": 11.06,
+   "end": 11.64
+  },
+  {
+   "word": "That",
+   "start": 12.4,
+   "end": 12.6
+  },
+  {
+   "word": "liquid",
+   "start": 12.6,
+   "end": 12.98
+  },
+  {
+   "word": "is",
+   "start": 12.98,
+   "end": 13.24
+  },
+  {
+   "word": "built",
+   "start": 13.24,
+   "end": 13.48
+  },
+  {
+   "word": "to",
+   "start": 13.48,
+   "end": 13.68
+  },
+  {
+   "word": "soak",
+   "start": 13.68,
+   "end": 13.92
+  },
+  {
+   "word": "up",
+   "start": 13.92,
+   "end": 14.12
+  },
+  {
+   "word": "warmth",
+   "start": 14.12,
+   "end": 14.58
+  },
+  {
+   "word": "from",
+   "start": 14.58,
+   "end": 14.84
+  },
+  {
+   "word": "your",
+   "start": 14.84,
+   "end": 15.0
+  },
+  {
+   "word": "groceries",
+   "start": 15.0,
+   "end": 15.46
+  },
+  {
+   "word": "and",
+   "start": 15.46,
+   "end": 16.08
+  },
+  {
+   "word": "carry",
+   "start": 16.08,
+   "end": 16.4
+  },
+  {
+   "word": "it",
+   "start": 16.4,
+   "end": 16.58
+  },
+  {
+   "word": "away.",
+   "start": 16.58,
+   "end": 16.88
+  },
+  {
+   "word": "Down",
+   "start": 17.5,
+   "end": 17.74
+  },
+  {
+   "word": "at",
+   "start": 17.74,
+   "end": 17.9
+  },
+  {
+   "word": "the",
+   "start": 17.9,
+   "end": 17.98
+  },
+  {
+   "word": "bottom",
+   "start": 17.98,
+   "end": 18.34
+  },
+  {
+   "word": "sits",
+   "start": 18.34,
+   "end": 18.64
+  },
+  {
+   "word": "a",
+   "start": 18.64,
+   "end": 18.84
+  },
+  {
+   "word": "little",
+   "start": 18.84,
+   "end": 18.96
+  },
+  {
+   "word": "pump,",
+   "start": 18.96,
+   "end": 19.3
+  },
+  {
+   "word": "the",
+   "start": 19.54,
+   "end": 19.62
+  },
+  {
+   "word": "compressor.",
+   "start": 19.62,
+   "end": 20.02
+  },
+  {
+   "word": "It",
+   "start": 20.72,
+   "end": 20.9
+  },
+  {
+   "word": "squeezes",
+   "start": 20.9,
+   "end": 21.42
+  },
+  {
+   "word": "the",
+   "start": 21.42,
+   "end": 21.6
+  },
+  {
+   "word": "gas",
+   "start": 21.6,
+   "end": 21.96
+  },
+  {
+   "word": "until",
+   "start": 21.96,
+   "end": 22.28
+  },
+  {
+   "word": "it",
+   "start": 22.28,
+   "end": 22.44
+  },
+  {
+   "word": "gets",
+   "start": 22.44,
+   "end": 22.64
+  },
+  {
+   "word": "super",
+   "start": 22.64,
+   "end": 22.98
+  },
+  {
+   "word": "hot",
+   "start": 22.98,
+   "end": 23.36
+  },
+  {
+   "word": "and",
+   "start": 23.36,
+   "end": 23.6
+  },
+  {
+   "word": "crowded,",
+   "start": 23.6,
+   "end": 24.08
+  },
+  {
+   "word": "pushing",
+   "start": 24.58,
+   "end": 24.9
+  },
+  {
+   "word": "that",
+   "start": 24.9,
+   "end": 25.18
+  },
+  {
+   "word": "heat",
+   "start": 25.18,
+   "end": 25.5
+  },
+  {
+   "word": "into",
+   "start": 25.5,
+   "end": 25.72
+  },
+  {
+   "word": "the",
+   "start": 25.72,
+   "end": 25.88
+  },
+  {
+   "word": "coils",
+   "start": 25.88,
+   "end": 26.2
+  },
+  {
+   "word": "on",
+   "start": 26.2,
+   "end": 26.48
+  },
+  {
+   "word": "the",
+   "start": 26.48,
+   "end": 26.6
+  },
+  {
+   "word": "back",
+   "start": 26.6,
+   "end": 26.9
+  },
+  {
+   "word": "so",
+   "start": 26.9,
+   "end": 27.12
+  },
+  {
+   "word": "it",
+   "start": 27.12,
+   "end": 27.26
+  },
+  {
+   "word": "can",
+   "start": 27.26,
+   "end": 27.36
+  },
+  {
+   "word": "escape",
+   "start": 27.36,
+   "end": 27.74
+  },
+  {
+   "word": "into",
+   "start": 27.74,
+   "end": 28.0
+  },
+  {
+   "word": "the",
+   "start": 28.0,
+   "end": 28.16
+  },
+  {
+   "word": "room.",
+   "start": 28.16,
+   "end": 28.48
+  },
+  {
+   "word": "Next",
+   "start": 28.48,
+   "end": 29.3
+  },
+  {
+   "word": "comes",
+   "start": 29.3,
+   "end": 29.64
+  },
+  {
+   "word": "the",
+   "start": 29.64,
+   "end": 29.88
+  },
+  {
+   "word": "real",
+   "start": 29.88,
+   "end": 30.2
+  },
+  {
+   "word": "magic.",
+   "start": 30.2,
+   "end": 30.66
+  },
+  {
+   "word": "The",
+   "start": 31.28,
+   "end": 31.5
+  },
+  {
+   "word": "hot",
+   "start": 31.5,
+   "end": 31.72
+  },
+  {
+   "word": "gas",
+   "start": 31.72,
+   "end": 32.06
+  },
+  {
+   "word": "cools",
+   "start": 32.06,
+   "end": 32.44
+  },
+  {
+   "word": "down",
+   "start": 32.44,
+   "end": 32.88
+  },
+  {
+   "word": "into",
+   "start": 32.88,
+   "end": 33.14
+  },
+  {
+   "word": "a",
+   "start": 33.14,
+   "end": 33.3
+  },
+  {
+   "word": "liquid,",
+   "start": 33.3,
+   "end": 33.64
+  },
+  {
+   "word": "then",
+   "start": 34.08,
+   "end": 34.28
+  },
+  {
+   "word": "shoots",
+   "start": 34.28,
+   "end": 34.6
+  },
+  {
+   "word": "through",
+   "start": 34.6,
+   "end": 34.96
+  },
+  {
+   "word": "a",
+   "start": 34.96,
+   "end": 35.12
+  },
+  {
+   "word": "tiny",
+   "start": 35.12,
+   "end": 35.52
+  },
+  {
+   "word": "valve",
+   "start": 35.52,
+   "end": 36.06
+  },
+  {
+   "word": "into",
+   "start": 36.06,
+   "end": 36.34
+  },
+  {
+   "word": "a",
+   "start": 36.34,
+   "end": 36.54
+  },
+  {
+   "word": "maze",
+   "start": 36.54,
+   "end": 36.88
+  },
+  {
+   "word": "of",
+   "start": 36.88,
+   "end": 37.06
+  },
+  {
+   "word": "fins.",
+   "start": 37.06,
+   "end": 37.34
+  },
+  {
+   "word": "The",
+   "start": 38.22,
+   "end": 38.36
+  },
+  {
+   "word": "sudden",
+   "start": 38.36,
+   "end": 38.7
+  },
+  {
+   "word": "drop",
+   "start": 38.7,
+   "end": 39.06
+  },
+  {
+   "word": "in",
+   "start": 39.06,
+   "end": 39.28
+  },
+  {
+   "word": "pressure",
+   "start": 39.28,
+   "end": 39.68
+  },
+  {
+   "word": "turns",
+   "start": 39.68,
+   "end": 40.12
+  },
+  {
+   "word": "it",
+   "start": 40.12,
+   "end": 40.32
+  },
+  {
+   "word": "into",
+   "start": 40.32,
+   "end": 40.52
+  },
+  {
+   "word": "an",
+   "start": 40.52,
+   "end": 40.7
+  },
+  {
+   "word": "icy",
+   "start": 40.7,
+   "end": 41.12
+  },
+  {
+   "word": "mist",
+   "start": 41.12,
+   "end": 41.54
+  },
+  {
+   "word": "that",
+   "start": 41.54,
+   "end": 41.82
+  },
+  {
+   "word": "grabs",
+   "start": 41.82,
+   "end": 42.26
+  },
+  {
+   "word": "every",
+   "start": 42.26,
+   "end": 42.66
+  },
+  {
+   "word": "bit",
+   "start": 42.66,
+   "end": 42.84
+  },
+  {
+   "word": "of",
+   "start": 42.84,
+   "end": 42.96
+  },
+  {
+   "word": "warmth",
+   "start": 42.96,
+   "end": 43.34
+  },
+  {
+   "word": "off",
+   "start": 43.34,
+   "end": 43.6
+  },
+  {
+   "word": "the",
+   "start": 43.6,
+   "end": 43.84
+  },
+  {
+   "word": "air",
+   "start": 43.84,
+   "end": 44.08
+  },
+  {
+   "word": "blowing",
+   "start": 44.08,
+   "end": 44.4
+  },
+  {
+   "word": "over",
+   "start": 44.4,
+   "end": 44.82
+  },
+  {
+   "word": "it.",
+   "start": 44.82,
+   "end": 45.02
+  },
+  {
+   "word": "Then",
+   "start": 45.42,
+   "end": 45.58
+  },
+  {
+   "word": "the",
+   "start": 45.58,
+   "end": 45.68
+  },
+  {
+   "word": "cycle",
+   "start": 45.68,
+   "end": 46.02
+  },
+  {
+   "word": "repeats.",
+   "start": 46.02,
+   "end": 46.48
+  },
+  {
+   "word": "Over",
+   "start": 47.26,
+   "end": 47.46
+  },
+  {
+   "word": "and",
+   "start": 47.46,
+   "end": 47.64
+  },
+  {
+   "word": "over,",
+   "start": 47.64,
+   "end": 47.92
+  },
+  {
+   "word": "your",
+   "start": 48.28,
+   "end": 48.36
+  },
+  {
+   "word": "kitchen",
+   "start": 48.36,
+   "end": 48.72
+  },
+  {
+   "word": "gets",
+   "start": 48.72,
+   "end": 49.04
+  },
+  {
+   "word": "a",
+   "start": 49.04,
+   "end": 49.22
+  },
+  {
+   "word": "tiny",
+   "start": 49.22,
+   "end": 49.58
+  },
+  {
+   "word": "bit",
+   "start": 49.58,
+   "end": 49.82
+  },
+  {
+   "word": "warmer",
+   "start": 49.82,
+   "end": 50.26
+  },
+  {
+   "word": "so",
+   "start": 50.26,
+   "end": 50.52
+  },
+  {
+   "word": "your",
+   "start": 50.52,
+   "end": 50.66
+  },
+  {
+   "word": "milk",
+   "start": 50.66,
+   "end": 50.94
+  },
+  {
+   "word": "stays",
+   "start": 50.94,
+   "end": 51.28
+  },
+  {
+   "word": "fresh.",
+   "start": 51.28,
+   "end": 51.62
+  }
+ ],
+ "scenes": [
+  {
+   "id": "start",
+   "name": "Start",
+   "start": 0.0,
+   "end": 6.08,
+   "text": "A fridge doesn't actually make cold air. It pulls heat out and dumps it into your kitchen."
+  },
+  {
+   "id": "early_middle",
+   "name": "Early Middle",
+   "start": 6.08,
+   "end": 17.38,
+   "text": "Open the walls and you'll find a sealed loop of liquid tucked behind insulated panels. That liquid is built to soak up warmth from your groceries and carry it away."
+  },
+  {
+   "id": "deep_middle",
+   "name": "Deep Middle",
+   "start": 17.38,
+   "end": 28.36,
+   "text": "Down at the bottom sits a little pump, the compressor. It squeezes the gas until it gets super hot and crowded, pushing that heat into the coils on the back so it can escape into the room."
+  },
+  {
+   "id": "near_ending",
+   "name": "Near-Ending",
+   "start": 28.36,
+   "end": 45.3,
+   "text": "Next comes the real magic. The hot gas cools down into a liquid, then shoots through a tiny valve into a maze of fins. The sudden drop in pressure turns it into an icy mist that grabs every bit of warmth off the air blowing over it."
+  },
+  {
+   "id": "final_ending",
+   "name": "Final Ending",
+   "start": 45.3,
+   "end": 52.718,
+   "text": "Then the cycle repeats. Over and over, your kitchen gets a tiny bit warmer so your milk stays fresh."
+  }
+ ]
+}
