@@ -53,6 +53,8 @@ const fr = buildFridge(M), lp = buildLoop(M); scene.add(fr.g, lp.g);
 const MAC = v(10, 1, 0), mac = buildMacro(M); mac.g.position.copy(MAC); scene.add(mac.g);
 
 // doors can dissolve from the left in the x-ray stage
+// the big flat faces get neutral side lights: they would mirror a whole blue rim light as the camera swings past
+const envPanels = makeStudioEnv(renderer, 0xc9d8e8, 0.7), flatMats = [M.steelL, M.steelR, M.steelD, M.backPanel]; for (const m of flatMats) m.envMap = envPanels;
 const uX = { value: 0 }, doorMats = [M.steelL, M.steelR, M.steelD, M.handle, M.rubber, M.black, M.glossBlack];
 for (const m of [M.steelL, M.steelR, M.steelD, M.handle]) {
   m.onBeforeCompile = (s) => {
@@ -155,7 +157,7 @@ function update(t) {
   camera.position.copy(tgt).addScaledVector(off, dist); camera.lookAt(tgt); camera.updateMatrixWorld();
   // the light rig and softboxes travel with the camera so the metal always reads well
   scene.environment = inM ? envMacro : envRoom;
-  scene.environmentRotation.set(0, Y + (inM ? -0.7 : 0), 0);
+  scene.environmentRotation.set(0, Y + (inM ? -0.7 : 0), 0); for (const m of flatMats) m.envMapRotation.copy(scene.environmentRotation);
   const pa = -Y * 0.9 + (Y < 0 ? 0.08 : -0.02); panelLight.position.set(Math.sin(pa) * 2.6, 1.95, 0.34 + Math.cos(pa) * 2.6); panelLight.lookAt(0, 1.1, 0.34); panelLight.intensity = inM || stage === 3 ? 0 : xray ? 0.6 : 1.7; rimL.intensity = inM ? 0.15 : 0.7; rimR.intensity = inM ? 0.15 : 0.6;
   const rel = (l, x, y, z) => { l.target.position.copy(tgt); l.position.set(x * Math.cos(Y) + z * Math.sin(Y), y, -x * Math.sin(Y) + z * Math.cos(Y)).add(tgt); };
   rel(key, -3.2, 5.0, 3.6); rel(rimL, -4, 1.6, -3.4); rel(rimR, 4, 1.4, -3.4);
@@ -192,7 +194,7 @@ function update(t) {
 
   // air and heat ribbons
   show(all, 0, T);
-  if (stage === 1) show(fx.room, (i) => 0.95 * smooth(E.dumps - 0.5 + i * 0.15, E.dumps + 0.4 + i * 0.15, T), T, (i) => 1.5 * smooth(E.dumps - 0.5 + i * 0.15, E.dumps + 1.2 + i * 0.15, T));
+  if (stage === 1) show(fx.room, (i) => 0.95 * smooth(E.dumps - 0.5 + i * 0.15, E.dumps + 0.4 + i * 0.15, T) * (1 - smooth(s2.start - 0.6, s2.start - 0.05, T)), T, (i) => 1.5 * smooth(E.dumps - 0.5 + i * 0.15, E.dumps + 1.2 + i * 0.15, T));
   if (stage === 2) {
     const out = 1 - smooth(s2.end - 1.2, s2.end - 0.5, T);
     show(fx.inside, (i) => 0.5 * out * (1 - 0.75 * smooth(E.soak - 0.4, E.soak + 0.4, T)) * smooth(E.sealed + 0.6 + i * 0.12, E.sealed + 1.8 + i * 0.12, T), T);

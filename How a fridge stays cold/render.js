@@ -66,7 +66,7 @@ await browser.close(); server.close();
 
 writeFileSync(join(TMP, 'list.txt'), segs.map((s) => `file '${s}'`).join('\n'));
 const mux = ffmpeg(['-f', 'concat', '-safe', '0', '-i', join(TMP, 'list.txt'), '-ss', String(t0), '-t', String(t1 - t0), '-i', 'voiceover.wav',
-  '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]);
+  '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT]);
 mux.stdin.end(); await mux.done;
 rmSync(TMP, { recursive: true, force: true });
 console.log(`\nwrote ${OUT} in ${((Date.now() - started) / 60000).toFixed(1)} min`);

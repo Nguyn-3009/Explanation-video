@@ -123,14 +123,16 @@ export function buildFridge(M) {
   const doorT = 0.062, gap = 0.005, dy0 = div + 0.004, dh = top - dy0 + 0.004, dw = W / 2 - gap / 2;
   const gaskets = [], binsX = [];
   const slab = (w, h, mat, hole) => { const s = shapeOf(rrect(w, h, 0.007), hole ? [hole] : []); const grp = new THREE.Group(); add(grp, extrude(s, doorT, 0.005), mat); const gk = add(grp, box(w - 0.02, h - 0.02, 0.008, 0.003), M.rubber, 0, 0, -0.003); gk.visible = !hole; if (!hole) gaskets.push(gk); return grp; };
-  const bow = (len, mat = M.handle) => {                     // wide flat handle that arcs away from the door
+  const bow = (len, mat = M.handle, side = 0) => {        // side -1 / 1: only the left / right half, for the cut drawer                     // wide flat handle that arcs away from the door
     const o = [], n = 72, prof = (u) => 0.014 + 0.05 * Math.pow(Math.sin(Math.PI * u), 0.62);
     for (let i = 0; i <= n; i++) o.push([(i / n - 0.5) * len, prof(i / n)]);
     for (let i = n; i >= 0; i--) o.push([(i / n - 0.5) * len * 0.965, Math.max(0, prof(i / n) - 0.016)]);
-    const geo = extrude(shapeOf([[-len / 2, 0], ...o.slice(0, n + 1), [len / 2, 0], ...o.slice(n + 1)]), 0.03, 0.004).translate(0, 0, -0.015);
+    const h = n / 2, top_ = o.slice(0, n + 1), under = o.slice(n + 1);
+    const pts = side < 0 ? [[-len / 2, 0], ...top_.slice(0, h + 1), ...under.slice(h)] : side > 0 ? [...top_.slice(h), [len / 2, 0], ...under.slice(0, h + 1)] : [[-len / 2, 0], ...top_, [len / 2, 0], ...under];
+    const geo = extrude(shapeOf(pts), 0.03, 0.004).translate(0, 0, -0.015);
     return add(new THREE.Group(), geo, mat);
   };
-  const hang = (parent, len, x, y, vertical) => { const h = bow(len); h.rotation.set(Math.PI / 2, 0, 0); const p = new THREE.Group(); p.add(h); p.position.set(x, y, doorT); if (vertical) p.rotation.z = Math.PI / 2; parent.add(p); return p; };
+  const hang = (parent, len, x, y, vertical, side) => { const h = bow(len, M.handle, side); h.rotation.set(Math.PI / 2, 0, 0); const p = new THREE.Group(); p.add(h); p.position.set(x, y, doorT); if (vertical) p.rotation.z = Math.PI / 2; parent.add(p); return p; };
   const doorL = new THREE.Group(); doorL.position.set(-W / 2, dy0 + dh / 2, zF + 0.008); g.add(doorL);
   const dl = slab(dw, dh, M.steelL); dl.position.x = dw / 2; doorL.add(dl); hang(doorL, 0.86, dw - 0.045, 0.0, true);
   const doorR = new THREE.Group(); doorR.position.set(W / 2, dy0 + dh / 2, zF + 0.008); front.add(doorR);
@@ -144,9 +146,9 @@ export function buildFridge(M) {
   drawer.add(slab(W, fh, M.steelD)); hang(drawer, 0.74, 0, fh / 2 - 0.065, false);
   const half = new THREE.Group(); half.position.copy(drawer.position); g.add(half);
   const hl = slab(W / 2, fh, M.steelD); hl.position.x = -W / 4; half.add(hl);
-  const hh = hang(half, 0.33, -W / 4 + 0.01, fh / 2 - 0.065, false);
+  const hh = hang(half, 0.74, 0, fh / 2 - 0.065, false, -1);
   const halfR = new THREE.Group(); halfR.position.copy(drawer.position); front.add(halfR);
-  const hr = slab(W / 2, fh, M.steelD); hr.position.x = W / 4; halfR.add(hr); hang(halfR, 0.33, W / 4 - 0.01, fh / 2 - 0.065, false);
+  const hr = slab(W / 2, fh, M.steelD); hr.position.x = W / 4; halfR.add(hr); hang(halfR, 0.74, 0, fh / 2 - 0.065, false, 1);
 
   const lamp = new THREE.PointLight(0xdcefff, 0, 2.2, 1.6); lamp.position.set(0.05, top - tw - 0.09, 0.12); g.add(lamp);
   const cold = new THREE.PointLight(0x4fb4ff, 0, 0.9, 1.6); cold.position.set(0.02, 1.86, -0.1); g.add(cold);
