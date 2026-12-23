@@ -49,7 +49,7 @@ export function buildCaptions(el, words) {
 }
 
 // ---------- callout labels: dot on the part, thin white leader, bold title + light sub-line ----------
-const SAFE = { left: 56, right: 1080 - 56, top: 150, bottom: 1920 * 0.69 };
+const SAFE = { left: 64, right: 1080 - 64, top: 190, bottom: 1920 * 0.69 };
 export class Labels {
   constructor(root, svg) { this.root = root; this.svg = svg; this.items = []; this.v = new THREE.Vector3(); }
   add({ text, sub = '', anchor, tIn, tOut, dx = 160, dy = -150 }) {
@@ -59,7 +59,7 @@ export class Labels {
     box.querySelector('.t').textContent = text; box.querySelector('.s').textContent = sub;
     this.root.appendChild(box);
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    line.setAttribute('fill', 'none'); line.setAttribute('stroke', 'rgba(255,255,255,0.92)'); line.setAttribute('stroke-width', '2.5');
+    line.setAttribute('fill', 'none'); line.setAttribute('stroke', 'rgba(255,255,255,0.92)'); line.setAttribute('stroke-width', '2');
     line.setAttribute('stroke-linecap', 'round'); line.setAttribute('stroke-linejoin', 'round');
     this.svg.appendChild(line);
     this.items.push({ dot, box, line, anchor, tIn, tOut, dx, dy, w: 0 });

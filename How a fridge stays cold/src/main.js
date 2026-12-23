@@ -1,343 +1,230 @@
-// How a fridge stays cold: 9:16 dark-studio 3D cutaway explainer.
-// Everything on screen is a pure function of time T, driven by window.seekTo(seconds) and synced to
-// src/timeline.json (word timestamps + 5 scenes from faster-whisper).
+// How a fridge stays cold: 9:16 studio cutaway. Every frame is a pure function of time T via window.seekTo(seconds),
+// with events timed to the spoken words in src/timeline.json.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import TL from './timeline.json';
-import { makeTextures, makeMaterials, buildFridge, buildLoop, buildMacro, Cloud, FR, hash } from './models.js';
+import { v, V3, hash, makeTextures, makeBackdrop, makeStudioEnv, makeFloor, makeGradePass, makeMaterials, ribbon, Sparks } from './studio.js';
+import { buildFridge, F } from './fridge.js';
+import { buildLoop, buildMacro } from './machine.js';
 import { buildCaptions, Labels, smooth } from './overlay.js';
 
-const V3 = THREE.Vector3;
-const W = 1080, H = 1920, FOV = 38;
-const RENDER = new URLSearchParams(location.search).has('render');
-const frac = (x) => x - Math.floor(x);
-const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const W = 1080, H = 1920, FOV = 26, RENDER = new URLSearchParams(location.search).has('render');
+const frac = (x) => x - Math.floor(x), lerp = THREE.MathUtils.lerp, rad = Math.PI / 180;
+const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (6 * x - 15) + 10); };
+const span = (a, b, t) => ease((t - a) / (b - a));
 
-// ---------- timeline + word-driven events ----------
+// ---------- word-driven events ----------
 const norm = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
-const WORDS = TL.words.map((w) => ({ ...w, n: norm(w.word) }));
-function wt(word, after = 0, k = 1) {
-  const n = norm(word); let c = 0;
-  for (const w of WORDS) if (w.start >= after - 1e-3 && w.n === n && ++c === k) return w.start;
-  console.warn('word not found in timeline:', word); return after;
-}
-const S = Object.fromEntries(TL.scenes.map((s) => [s.id, s]));
-const s1 = S.start, s2 = S.early_middle, s3 = S.deep_middle, s4 = S.near_ending, s5 = S.final_ending;
+const wt = (word, after = 0) => { const w = TL.words.find((q) => q.start >= after - 1e-3 && norm(q.word) === word); if (!w) throw new Error('word not in timeline: ' + word); return w.start; };
+const S = Object.fromEntries(TL.scenes.map((s) => [s.id, s])), s1 = S.start, s2 = S.early_middle, s3 = S.deep_middle, s4 = S.near_ending, s5 = S.final_ending;
 const E = {
-  dumps: wt('dumps', s1.start), open: wt('open', s2.start), sealed: wt('sealed', s2.start), insulated: wt('insulated', s2.start),
-  soak: wt('soak', s2.start), carry: wt('carry', s2.start), bottom: wt('bottom', s3.start), compressor: wt('compressor', s3.start),
-  squeezes: wt('squeezes', s3.start), hot: wt('hot', s3.start), pushing: wt('pushing', s3.start), coils: wt('coils', s3.start),
-  escape: wt('escape', s3.start), cools: wt('cools', s4.start), valve: wt('valve', s4.start), maze: wt('maze', s4.start),
-  drop: wt('drop', s4.start), icy: wt('icy', s4.start), air: wt('air', s4.start), cycle: wt('cycle', s5.start), warmer: wt('warmer', s5.start),
+  pulls: wt('pulls'), dumps: wt('dumps'), open: wt('open', s2.start), sealed: wt('sealed'), insulated: wt('insulated'), soak: wt('soak'), groceries: wt('groceries'), carry: wt('carry'),
+  comp: wt('compressor'), squeezes: wt('squeezes'), hot: wt('hot', s3.start), pushing: wt('pushing'), coils: wt('coils'), escape: wt('escape'),
+  cools: wt('cools'), valve: wt('valve'), maze: wt('maze'), drop: wt('drop'), icy: wt('icy'), grabs: wt('grabs'), air: wt('air', s4.start), cycle: wt('cycle'), warmer: wt('warmer'),
 };
 
-// ---------- renderer, scene, post ----------
+// ---------- renderer ----------
 const stageEl = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(1); renderer.setSize(W, H);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.localClippingEnabled = true;
-stageEl.prepend(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x04060a);
-scene.fog = new THREE.FogExp2(0x04060a, 0.13);
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.24;
-const camera = new THREE.PerspectiveCamera(FOV, W / H, 0.02, 60);
-
-const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
-const composer = new EffectComposer(renderer, rt);
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; stageEl.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = makeBackdrop(); scene.backgroundIntensity = 1.7;
+const envRoom = makeStudioEnv(renderer), envMacro = makeStudioEnv(renderer, 0xdbe9f5, 5); scene.environment = envRoom;
+const camera = new THREE.PerspectiveCamera(FOV, W / H, 0.1, 60);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.32, 0.4, 0.96);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.32, 0.55, 1.0));
+composer.addPass(new OutputPass()); composer.addPass(makeGradePass());
 
-// ---------- lights: a 3-point rig that stays in the same place relative to the camera ----------
-scene.add(new THREE.HemisphereLight(0x203048, 0x000000, 0.35));
-const key = new THREE.SpotLight(0xe4ecff, 26, 14, 0.6, 0.8, 2);
-key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.radius = 4;
-const rimL = new THREE.SpotLight(0x3f8cff, 16, 12, 0.45, 0.95, 2);
-const rimR = new THREE.SpotLight(0x58a8ff, 20, 12, 0.5, 0.9, 2);
-const fill = new THREE.PointLight(0x9fb8e0, 2.5, 10, 2);
-for (const l of [key, rimL, rimR]) { scene.add(l); scene.add(l.target); }
-scene.add(fill);
+const key = new THREE.DirectionalLight(0xf3f6ff, 1.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.006; key.shadow.radius = 5;
+Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.6, bottom: -1.4, near: 1, far: 12 }); scene.add(key, key.target);
+const rimL = new THREE.DirectionalLight(0x4aa4ff, 0.7), rimR = new THREE.DirectionalLight(0x4aa4ff, 0.6); scene.add(rimL, rimL.target, rimR, rimR.target);
 
-const tex = makeTextures();
-const M = makeMaterials(tex);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), M.floor);
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), M.halo); halo.renderOrder = -1; scene.add(halo);
+RectAreaLightUniformsLib.init(); const panelLight = new THREE.RectAreaLight(0xf1f5ff, 1.7, 2.0, 1.8); scene.add(panelLight);   // softbox whose falloff draws a gradient across the doors
 
-const fridge = buildFridge(tex, M); scene.add(fridge.group);
-const loop = buildLoop(tex, M, fridge); scene.add(loop.group);
-const MACRO_AT = new V3(6, 1.0, 0);
-const macro = buildMacro(tex, M); macro.group.position.copy(MACRO_AT); scene.add(macro.group);
+// ---------- models ----------
+const tex = makeTextures(), M = makeMaterials(tex);
+const floor = makeFloor(); scene.add(floor);
+const fr = buildFridge(M), lp = buildLoop(M); scene.add(fr.g, lp.g);
+const MAC = v(10, 1, 0), mac = buildMacro(M); mac.g.position.copy(MAC); scene.add(mac.g);
 
-// flowing refrigerant particles
-const NFLOW = 150;
-const flowMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0085, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), NFLOW);
-flowMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NFLOW * 3), 3);
-flowMesh.frustumCulled = false; loop.group.add(flowMesh);
-
-// point clouds
-const mist = new Cloud(130, tex.softDot); scene.add(mist.points);
-const heat = new Cloud(140, tex.softDot); scene.add(heat.points);
-const vapour = new Cloud(170, tex.softDot, { depthTest: false }); macro.group.add(vapour.points);
-const sparkle = new Cloud(240, tex.softDot); macro.group.add(sparkle.points);
-const air = new Cloud(90, tex.softDot); macro.group.add(air.points);
-const clouds = [mist, heat, vapour, sparkle, air];
-const uScale = H / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
-clouds.forEach((c) => { c.uniforms.uScale.value = uScale; });
-
-// ---------- colour helpers ----------
-const COLD = new THREE.Color(0x5fd8ff), WARM = new THREE.Color(0xffb347), HOT = new THREE.Color(0xff4a1c);
-const tmpC = new THREE.Color(), tmpC2 = new THREE.Color();
-function tempColor(t, out) {
-  if (t < 0.5) return out.copy(COLD).lerp(WARM, t / 0.5);
-  return out.copy(WARM).lerp(HOT, (t - 0.5) / 0.5);
+// doors can dissolve from the left in the x-ray stage
+const uX = { value: 0 }, doorMats = [M.steelL, M.steelR, M.steelD, M.handle, M.rubber, M.black, M.glossBlack];
+for (const m of [M.steelL, M.steelR, M.steelD, M.handle]) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uX = uX;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWx;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWx=(modelMatrix*vec4(position,1.)).x;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWx; uniform float uX;')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a*=mix(1.,mix(.10,.80,smoothstep(-.30,.30,vWx)),uX);');
+  };
+  m.customProgramCacheKey = () => 'xdoor';
+}
+let xr = null;
+function setXray(on) {
+  if (xr === on) return; xr = on;
+  for (const m of [M.steelL, M.steelR, M.steelD, M.handle]) { m.transparent = on; m.depthWrite = !on; m.needsUpdate = true; }
+  for (const o of [fr.wallL, fr.wallR, fr.panel, fr.shell, fr.back, ...fr.gaskets, ...fr.hinges]) o.visible = !on;
+  M.glass.opacity = on ? 0.05 : 0.13; M.glassEdge.opacity = on ? 0.16 : 0.6; M.glossBlack.transparent = on; M.glossBlack.opacity = on ? 0.5 : 1; M.glossBlack.needsUpdate = true;
+  fr.ghost.visible = on;
 }
 
-// ---------- camera: smooth Hermite splines through key poses, one spline per shot ----------
-function shot(keys) {
-  keys = keys.map(([t, p, q]) => [t, new V3(...p), new V3(...q)]);
-  for (let i = 1; i < keys.length; i++) if (keys[i][0] <= keys[i - 1][0] + 0.3) keys[i][0] = keys[i - 1][0] + 0.3;
-  const n = keys.length, mP = [], mQ = [];
-  for (let i = 0; i < n; i++) {
-    if (i === 0 || i === n - 1) { mP.push(new V3()); mQ.push(new V3()); continue; }
-    const dt = keys[i + 1][0] - keys[i - 1][0];
-    mP.push(keys[i + 1][1].clone().sub(keys[i - 1][1]).divideScalar(dt).multiplyScalar(0.85));
-    mQ.push(keys[i + 1][2].clone().sub(keys[i - 1][2]).divideScalar(dt).multiplyScalar(0.85));
-  }
-  return (T, outP, outQ) => {
-    if (T <= keys[0][0]) { outP.copy(keys[0][1]); outQ.copy(keys[0][2]); return; }
-    if (T >= keys[n - 1][0]) { outP.copy(keys[n - 1][1]); outQ.copy(keys[n - 1][2]); return; }
-    let i = 0; while (T > keys[i + 1][0]) i++;
-    const h = keys[i + 1][0] - keys[i][0], s = (T - keys[i][0]) / h, s2 = s * s, s3 = s2 * s;
-    const a = 2 * s3 - 3 * s2 + 1, b = s3 - 2 * s2 + s, c = -2 * s3 + 3 * s2, d = s3 - s2;
-    outP.copy(keys[i][1]).multiplyScalar(a).addScaledVector(mP[i], b * h).addScaledVector(keys[i + 1][1], c).addScaledVector(mP[i + 1], d * h);
-    outQ.copy(keys[i][2]).multiplyScalar(a).addScaledVector(mQ[i], b * h).addScaledVector(keys[i + 1][2], c).addScaledVector(mQ[i + 1], d * h);
+// ---------- air and heat ----------
+const fx = { room: [], inside: [], warm: [], coil: [], swirl: [], exhaust: [], macro: [] };
+const R = (list, pts, w, side, o, parent = scene) => { const r = ribbon(pts, w, side, o); parent.add(r); list.push(r); return r; };
+const RED = 0xff2a12, ORG = 0xff7a2a, BLU = 0x1676ff, CYA = 0x49c4ff;
+const zB = -F.D / 2;
+for (let i = 0; i < 3; i++) {                                  // stage 1: heat leaving the back and rolling into the room
+  const y = 0.55 + i * 0.42; R(fx.room, [v(-0.1, y - 0.15, zB - 0.12), v(-0.5, y - 0.05, zB - 0.22), v(-0.86, y + 0.12, zB - 0.02), v(-1.12, y + 0.42, 0.12), v(-1.2, y + 0.85, 0.1)], 0.3, v(0.1, 0.9, 0.35).normalize(), { a: RED, b: 0xff5a1c, seed: i * 1.7 + 0.3, lines: 4 });
+}
+for (let i = 0; i < 4; i++) {                                  // cold air falling from the duct over the shelves
+  const x = -0.24 + i * 0.16; R(fx.inside, [v(x, 1.72, -0.2), v(x + 0.01, 1.66, -0.08), v(x + 0.015, 1.5, 0.06), v(x, 1.2, 0.12 + 0.02 * i), v(x - 0.015, 0.92, 0.16), v(x, 0.7, 0.14)], 0.15, v(1, 0, 0.12).normalize(), { a: CYA, b: BLU, seed: i * 2.3, lines: 3 });
+}
+[[-0.26, 1.08, 0.1, 1.42], [-0.2, 1.32, 0.05, 1.52], [0.05, 1.07, 0.08, 1.36], [0.18, 0.76, 0.1, 1.3], [-0.22, 0.76, 0.1, 1.3]].forEach(([x, y, z, ty], i) =>
+  R(fx.warm, [v(x, y, z), v(x + 0.03, lerp(y, ty, 0.45) + 0.05, z - 0.04), v(lerp(x, 0.05, 0.5), ty, -0.1), v(lerp(x, 0.05, 0.75), ty + 0.03, lp.zE + 0.02)], (t) => 0.09 - 0.03 * t, v(0.9, 0.3, 0.2).normalize(), { a: ORG, b: 0x7f9dff, seed: i * 3.1 + 1, lines: 3 }));
+for (let i = 0; i < 4; i++) {                                  // heat rising off the condenser
+  const x = -0.27 + i * 0.18; R(fx.coil, [v(x, 0.5, lp.zC - 0.03), v(x + 0.02, 0.78, lp.zC - 0.09), v(x - 0.03, 1.08, lp.zC - 0.16), v(x + 0.03, 1.42, lp.zC - 0.25), v(x - 0.02, 1.85, lp.zC - 0.34)], 0.19, v(1, 0, -0.15).normalize(), { a: RED, b: ORG, seed: i * 1.9 + 0.6, lines: 4 });
+}
+{ // stage 5: one big circulation of cold air, plus heat leaving at the back
+  const loop = (k, z, s) => [v(-0.02, 1.62, -0.15), v(0.1, 1.72, z), v(0.3 * s, 1.62, z + 0.05), v(0.35 * s, 1.3, z + 0.07), v(0.26 * s, 0.98, z + 0.04), v(0.02, 0.9 - k * 0.03, z), v(-0.16, 1.02, -0.06), v(-0.2, 1.25, -0.12), v(-0.12, 1.45, -0.15)];
+  R(fx.swirl, loop(0, 0.02, 1), 0.13, v(0.2, 0.5, 0.85).normalize(), { a: CYA, b: BLU, seed: 1, lines: 4, segs: 140 });
+  R(fx.swirl, loop(1, 0.12, 0.8), 0.1, v(0.3, 0.6, 0.7).normalize(), { a: CYA, b: BLU, seed: 4, lines: 3, segs: 140 });
+  R(fx.swirl, [v(0.2, 0.92, 0.1), v(0.32, 0.78, 0.12), v(0.36, 0.55, 0.12), v(0.26, 0.32, 0.1), v(0.02, 0.24, 0.05), v(-0.15, 0.32, 0)], 0.11, v(0.3, 0.3, 0.9).normalize(), { a: CYA, b: BLU, seed: 6, lines: 3 });
+  for (let i = 0; i < 3; i++) { const y = 0.5 + i * 0.24; R(fx.exhaust, [v(-0.15, y, zB - 0.08), v(-0.48, y + 0.03, zB - 0.16), v(-0.8, y + 0.14, zB - 0.05), v(-1.05, y + 0.36, 0.05), v(-1.16, y + 0.75, 0.05)], 0.24, v(0.1, 0.9, 0.3).normalize(), { a: RED, b: 0xff5a1c, seed: i * 2.1 + 2, lines: 4 }); }
+}
+for (let i = 0; i < 3; i++) {                                  // stage 4: warm air blown through the fins, leaving cold
+  const y = 0.17 - i * 0.17; R(fx.macro, [v(-0.6, y + 0.17, 0.95), v(-0.22, y + 0.13, 0.76), v(0.1, y + 0.05, 0.44), v(0.34, y, 0.11)], (t) => 0.2 - 0.07 * t, v(0.15, 0.95, 0.1).normalize(), { a: 0xff5a1c, b: 0x5fb4ff, seed: i * 2.7, lines: 4 }, mac.g);
+}
+const all = Object.values(fx).flat();
+const show = (list, o, T, head = 2) => list.forEach((r, i) => { const k = typeof o === 'function' ? o(i) : o; r.visible = k > 0.003; r.userData.u.uO.value = k; r.userData.u.uT.value = T * 0.55; r.userData.u.uHead.value = typeof head === 'function' ? head(i) : head; });
+const sparks = new Sparks(170, tex.dot); scene.add(sparks.points); sparks.u.uS.value = H / (2 * Math.tan(FOV * rad / 2));
+const dust = new Sparks(150, tex.dot); mac.g.add(dust.points); dust.u.uS.value = sparks.u.uS.value;
+
+// ---------- camera: orbits in (yaw, pitch, distance, target), so it never cuts through the model ----------
+function track(keys) {
+  const n = keys.length, D = keys[0].length;
+  const tan = keys.map((k, i) => (i === 0 || i === n - 1 ? k.map(() => 0) : k.map((_, d) => {      // monotone tangents: no overshoot
+    const a = (k[d] - keys[i - 1][d]) / (k[0] - keys[i - 1][0]), b = (keys[i + 1][d] - k[d]) / (keys[i + 1][0] - k[0]); return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  })));
+  return (T) => {
+    if (T <= keys[0][0]) return keys[0]; if (T >= keys[n - 1][0]) return keys[n - 1];
+    let i = 0; while (T > keys[i + 1][0]) i++; const h = keys[i + 1][0] - keys[i][0], s = (T - keys[i][0]) / h, q = s * s, c = q * s, o = [];
+    for (let d = 0; d < D; d++) o.push((2 * c - 3 * q + 1) * keys[i][d] + (c - 2 * q + s) * h * tan[i][d] + (3 * q - 2 * c) * keys[i + 1][d] + (c - q) * h * tan[i + 1][d]);
+    return o;
   };
 }
-const m = (x, y, z) => [MACRO_AT.x + x, MACRO_AT.y + y, MACRO_AT.z + z];
-const shotA = shot([                                  // stages 1-3: one continuous move around the fridge
-  [0, [-2.05, 1.5, 4.75], [0, 0.95, 0]],
-  [s1.end - 0.5, [-1.55, 1.32, 4.2], [0, 0.93, 0]],
-  [E.open + 1.4, [1.35, 1.45, 4.0], [0.05, 0.98, 0]],
-  [E.insulated + 0.3, [2.05, 1.55, 3.35], [0.06, 1.02, -0.05]],
-  [s2.end - 0.3, [1.85, 1.5, 2.95], [0.02, 1.1, -0.1]],
-  [E.compressor - 0.4, [2.6, 0.85, -1.2], [0.06, 0.4, -0.25]],
-  [E.hot + 0.4, [1.2, 0.62, -1.95], [0.06, 0.25, -0.25]],
-  [s3.end, [1.25, 1.2, -3.6], [0.0, 0.95, -0.36]],
-]);
-const shotB = shot([                                  // stage 4: the valve and evaporator up close
-  [s4.start, m(-0.95, 0.32, 1.6), m(-0.12, 0, 0)],
-  [E.valve, m(-0.78, 0.14, 1.1), m(-0.3, 0.02, 0.03)],
-  [E.drop + 0.6, m(-0.3, 0.18, 1.45), m(-0.02, 0, 0)],
-  [E.air, m(0.32, 0.3, 1.8), m(0.12, 0, 0)],
-  [s4.end, m(0.55, 0.42, 2.0), m(0.2, 0, 0)],
-]);
-const shotC = shot([                                  // stage 5: x-ray of the whole loop
-  [s5.start, [-2.35, 1.55, 4.0], [0, 0.95, 0]],
-  [TL.duration, [-1.7, 1.35, 4.5], [0, 0.94, 0]],
-]);
+//            time               yaw  pitch dist  target
+const camA = track([
+  [0, -29, 7, 7.3, 0, 0.72, 0], [s1.end - 0.4, -22, 8, 6.7, -0.05, 0.74, 0],
+  [E.open + 2.0, 30, 10, 6.4, 0, 0.76, 0], [E.insulated + 0.8, 34, 10, 5.4, 0.04, 0.92, 0], [E.groceries, 29, 9, 4.6, 0.03, 1.04, 0], [s2.end - 0.7, 31, 8, 5.4, 0.03, 0.9, 0],
+  [E.comp, 151, 9, 4.3, 0.0, 0.6, -0.2], [E.hot, 157, 9, 2.75, 0.03, 0.4, -0.25], [E.pushing, 156, 9, 3.1, 0.02, 0.46, -0.25], [E.escape + 0.2, 152, 7, 5.0, 0, 0.86, -0.25], [s4.start + 0.4, 151, 7, 5.2, 0, 0.9, -0.25]]);
+const camB = track([
+  [s4.start, -36, 11, 4.3, -0.05, -0.02, 0], [E.cools, -36, 11, 3.9, -0.08, -0.02, 0], [E.valve + 0.3, -33, 9, 2.7, -0.2, 0.0, 0.05],
+  [E.drop, -31, 10, 3.15, 0.0, -0.01, 0], [E.icy + 0.6, -27, 10, 3.0, 0.16, -0.01, 0], [E.air, -20, 11, 3.35, 0.22, 0, 0], [s5.start + 0.4, -16, 12, 3.6, 0.24, 0, 0]]);
+const camC = track([[s5.start - 0.4, -37, 9, 6.2, -0.07, 0.74, 0], [TL.duration, -29, 7, 6.9, -0.04, 0.74, 0]]);
 
 // ---------- overlays ----------
 const updateCaptions = buildCaptions(document.getElementById('captions'), TL.words);
 const labels = new Labels(document.getElementById('labels'), document.getElementById('lines'));
-const L = (o) => labels.add(o);
-const { W: FW, D: FD, H: FH, base, tw } = FR;
-L({ text: 'Heat out', sub: 'not cold in', anchor: new V3(-FW / 2, base + FH, -FD / 2 + 0.05), tIn: E.dumps - 0.15, tOut: s1.end - 0.05, dx: 120, dy: -170 });
-L({ text: 'Sealed loop', sub: 'refrigerant soaks up warmth', anchor: new V3(0.3, 1.26, fridge.zEvap), tIn: E.sealed, tOut: s2.end - 0.1, dx: -40, dy: -330 });
-L({ text: 'Foam insulation', sub: 'keeps kitchen heat out', anchor: new V3(FW / 2 - tw / 2, base + 0.93, -0.09), tIn: E.insulated - 0.1, tOut: s2.end - 0.1, dx: -60, dy: 260 });
-L({ text: 'Compressor', sub: 'squeezes the gas hot', anchor: () => loop.cpos.clone().add(new V3(0, 0.21, 0)), tIn: E.compressor, tOut: s3.end - 0.1, dx: -120, dy: -190 });
-L({ text: 'Condenser coils', sub: 'heat escapes to the room', anchor: new V3(-0.2, 1.15, loop.zCond), tIn: E.coils - 0.1, tOut: s3.end - 0.1, dx: -80, dy: -230 });
-L({ text: 'Expansion valve', sub: 'a tiny opening', anchor: new V3(MACRO_AT.x - 0.36, MACRO_AT.y + 0.12, MACRO_AT.z + 0.05), tIn: E.valve - 0.1, tOut: E.icy, dx: 80, dy: -260 });
-L({ text: 'Pressure drop', sub: 'liquid flashes to icy mist', anchor: new V3(MACRO_AT.x - 0.16, MACRO_AT.y + 0.06, MACRO_AT.z + 0.05), tIn: E.drop, tOut: s4.end - 0.15, dx: -60, dy: 300 });
-L({ text: 'Evaporator fins', sub: 'grab warmth from the air', anchor: new V3(MACRO_AT.x + 0.3, MACRO_AT.y + 0.23, MACRO_AT.z + 0.075), tIn: E.maze, tOut: s4.end - 0.15, dx: 40, dy: -240 });
-L({ text: 'Hot side', sub: 'heat dumped in your kitchen', anchor: new V3(-0.22, 0.66, loop.zCond), tIn: s5.start + 0.5, tOut: TL.duration - 0.1, dx: -60, dy: 190 });
-L({ text: 'Cold side', sub: 'heat pulled out of the food', anchor: new V3(0.12, 1.45, fridge.zEvap), tIn: s5.start + 1.1, tOut: TL.duration - 0.1, dx: 140, dy: -380 });
+const L = (text, anchor, tIn, tOut, dx, dy) => labels.add({ text, anchor, tIn, tOut, dx, dy });
+const mp = (x, y, z) => MAC.clone().add(v(x, y, z));
+L('Waste heat', v(-0.98, 1.42, 0.03), E.dumps, s1.end - 0.05, 60, -190);
+L('Sealed loop', v(0.24, 1.57, lp.zE + 0.01), E.sealed, E.insulated - 0.15, 40, -330);
+L('Foam insulation', v(F.W / 2 - F.tw / 2, 1.0, -0.13), E.insulated, E.insulated + 2.1, 40, -560);
+L('Refrigerant', v(0.02, lp.eMid, lp.zE + 0.01), E.soak, E.carry + 0.6, 170, -470);
+L('Compressor', v(0.12, 0.29, zB + 0.05), E.comp, E.hot + 0.8, 90, -470);
+L('Condenser coils', v(0.31, 0.95, lp.zC), E.coils - 0.1, s4.start - 0.25, -30, -250);
+L('Expansion valve', mp(-0.3, 0.05, 0.1), E.valve, E.valve + 1.45, 70, -470);
+L('Evaporator fins', mp(0.32, 0.262, 0.1), E.maze + 0.6, E.drop + 0.4, 30, -230);
+L('Icy mist', mp(0.2, 0.05, 0.16), E.icy, E.grabs + 0.9, 90, -470);
+L('Hot side', v(-0.31, 0.62, lp.zC), s5.start + 0.5, E.cycle + 1.9, -20, 250);
+L('Cold side', v(0.1, 1.52, lp.zE), E.cycle + 2.1, TL.duration - 0.2, 150, -390);
 const fadeEl = document.getElementById('fade');
 
-// remember each fridge-shell material's own transparency so the x-ray can fade it and restore it
-for (const mm of fridge.shellMats) mm.userData.base = { transparent: mm.transparent, opacity: mm.opacity, depthWrite: mm.depthWrite };
-let xrayOn = null;
-function setXray(on) {
-  if (xrayOn === on) return; xrayOn = on;
-  for (const mm of fridge.shellMats) {
-    const b = mm.userData.base;
-    mm.transparent = on || b.transparent; mm.depthWrite = on ? false : b.depthWrite; mm.needsUpdate = true;
-  }
-}
-
-// ---------- the frame function ----------
-const camP = new V3(), camQ = new V3(), fwd = new V3(), right = new V3(), up = new V3(), tmp = new V3(), tmp2 = new V3();
-const dummy = new THREE.Object3D();
-let T = 0;
-
+// ---------- the frame ----------
+const tgt = new V3(), off = new V3(); let T = 0;
 function update(t) {
   T = Math.min(Math.max(0, t), TL.duration);
-  const stage = T < s2.start ? 1 : T < s3.start ? 2 : T < s4.start ? 3 : T < s5.start ? 4 : 5;
-  const inMacro = stage === 4;
+  const stage = T < s2.start ? 1 : T < s3.start ? 2 : T < s4.start ? 3 : T < s5.start ? 4 : 5, inM = stage === 4, xray = stage === 5;
+  const [, yaw, pitch, dist, tx, ty, tz] = (inM ? camB : xray ? camC : camA)(T);
+  tgt.set(tx, ty, tz); if (inM) tgt.add(MAC);
+  const Y = yaw * rad, P = pitch * rad; off.set(Math.sin(Y) * Math.cos(P), Math.sin(P), Math.cos(Y) * Math.cos(P));
+  camera.position.copy(tgt).addScaledVector(off, dist); camera.lookAt(tgt); camera.updateMatrixWorld();
+  // the light rig and softboxes travel with the camera so the metal always reads well
+  scene.environment = inM ? envMacro : envRoom;
+  scene.environmentRotation.set(0, Y + (inM ? -0.7 : 0), 0);
+  const pa = -Y * 0.9 + (Y < 0 ? 0.08 : -0.02); panelLight.position.set(Math.sin(pa) * 2.6, 1.95, 0.34 + Math.cos(pa) * 2.6); panelLight.lookAt(0, 1.1, 0.34); panelLight.intensity = inM || stage === 3 ? 0 : xray ? 0.6 : 1.7; rimL.intensity = inM ? 0.15 : 0.7; rimR.intensity = inM ? 0.15 : 0.6;
+  const rel = (l, x, y, z) => { l.target.position.copy(tgt); l.position.set(x * Math.cos(Y) + z * Math.sin(Y), y, -x * Math.sin(Y) + z * Math.cos(Y)).add(tgt); };
+  rel(key, -3.2, 5.0, 3.6); rel(rimL, -4, 1.6, -3.4); rel(rimR, 4, 1.4, -3.4);
+  scene.environmentIntensity = xray ? 0.8 : inM ? 1.0 : 0.95;
+  key.intensity = xray ? 0.8 : 1.5;
 
-  // camera + lights
-  (stage <= 3 ? shotA : inMacro ? shotB : shotC)(T, camP, camQ);
-  camera.position.copy(camP); camera.lookAt(camQ); camera.updateMatrixWorld();
-  fwd.copy(camQ).sub(camP).normalize(); right.crossVectors(fwd, new V3(0, 1, 0)).normalize(); up.crossVectors(right, fwd);
-  const place = (obj, f, r, u) => obj.position.copy(camQ).addScaledVector(fwd, f).addScaledVector(right, r).addScaledVector(up, u);
-  place(key, -2.6, -2.0, 2.5); key.target.position.copy(camQ);
-  place(rimL, 2.1, -1.8, 1.3); rimL.target.position.copy(camQ);
-  place(rimR, 2.1, 1.8, 0.9); rimR.target.position.copy(camQ);
-  place(fill, -2.4, 2.6, 0.2);
-  place(halo, 3.4, 0, 0.3); halo.lookAt(camP); halo.scale.setScalar(inMacro ? 4.2 : 6.5);
+  fr.g.visible = lp.g.visible = floor.visible = !inM; mac.g.visible = inM;
+  setXray(xray); uX.value = 1;
 
-  fridge.group.visible = loop.group.visible = floor.visible = !inMacro;
-  macro.group.visible = inMacro;
-  mist.points.visible = heat.points.visible = !inMacro;
+  // cutaway: door, drawer half and wall panel slide off together, then close again before the camera goes round the back
+  const openK = stage <= 3 ? span(E.open - 0.05, E.open + 1.5, T) * (1 - span(s2.end - 1.05, s2.end + 0.15, T)) : 0;
+  const cutting = openK > 0.0005; fr.drawer.visible = !cutting; fr.half.visible = cutting; fr.halfR.visible = cutting;
+  fr.front.position.set(1.5 * openK, 0, 0.12 * Math.sin(Math.PI * Math.min(1, openK * 1.6))); fr.front.visible = openK < 0.995;
+  M.cut.opacity = smooth(0.55, 1, openK) * (0.85 + 0.15 * Math.sin(T * 2.4)); fr.cutG.visible = openK > 0.5;
+  fr.lamp.intensity = xray ? 0.2 : 0.3; const chill = stage === 2 ? smooth(E.sealed - 0.2, E.sealed + 1.2, T) : xray ? 1 : 0; fr.cold.intensity = 0.45 * chill;
+  if (xray) { fr.gm.uniforms.uO.value = 1; fr.edgeM.opacity = 0.5; }
+  fr.duct.visible = !xray;
 
-  // states
-  const xray = stage === 5 ? 1 : 0, xg = stage === 5 ? smooth(s5.start, s5.start + 1.2, T) : 0;
-  const reveal = stage === 2 || stage === 3 ? smooth(E.open, E.open + 1.7, T) : 0;
-  const frost = stage >= 2 && stage <= 3 ? smooth(E.sealed - 0.3, E.soak + 0.6, T) : xray;
-  const flow = stage === 1 ? 0 : stage === 5 ? 1 : smooth(E.sealed, E.sealed + 1.0, T);
-  const cut = stage === 3 ? smooth(E.compressor - 0.1, E.compressor + 1.1, T) : 0;
-  const heatLv = stage === 3 ? smooth(E.squeezes, E.hot + 0.5, T) : xray;
-  const push = stage === 3 ? smooth(E.pushing - 0.2, E.pushing + 0.9, T) : xray;
-  const escape = stage === 1 ? 0.55 * smooth(E.dumps, E.dumps + 0.9, T) : stage === 3 ? smooth(E.escape - 0.2, E.escape + 0.8, T) : 0.75 * xray;
+  // refrigerant loop
+  const m = lp.m, set = (mm, k, head = 2) => { const u = mm.userData.u; u.uInt.value = k; u.uHead.value = head; u.uT.value = T * 0.9; };
+  const heat = stage === 3 ? smooth(E.squeezes, E.hot + 0.4, T) : xray ? 1 : 0, push = stage === 3 ? (T - E.pushing) / (E.escape + 0.3 - E.pushing) : xray ? 2 : -1;
+  set(m.discharge, 2.3 * heat, stage === 3 ? lerp(-0.1, 1.2, smooth(E.squeezes + 0.3, E.pushing + 0.2, T)) : 2);
+  set(m.condenser, xray ? 1.5 : 2.0, push * 1.1); set(m.liquid, xray ? 1.6 : 1.3 * smooth(0.95, 1.15, push)); set(m.feed, 1.5 * chill); set(m.evap, (xray ? 1.7 : 1.25) * chill, stage === 2 ? lerp(0, 1.2, smooth(E.sealed - 0.1, E.sealed + 2, T)) : 2);
+  set(m.suction, (xray ? 1.6 : 1.0) * (stage === 2 ? smooth(E.carry - 0.3, E.carry + 0.5, T) : stage === 3 ? 0.6 : chill), 2);
 
-  // fridge cutaway: the right door swings open and the front of the right wall slides away
-  const e = ease(reveal);
-  fridge.doorR.rotation.y = 1.75 * e;
-  fridge.rightFrontGroup.position.set(1.5 * Math.max(0, e - 0.35) / 0.65, 0, 0.6 * Math.max(0, e - 0.35) / 0.65);
-  fridge.rightFrontGroup.visible = e < 0.97;
-  M.cutGlow.opacity = stage === 2 || stage === 3 ? smooth(E.open + 0.9, E.open + 1.7, T) * (0.8 + 0.2 * Math.sin(T * 3)) : 0;
-  fridge.interiorLight.intensity = 0.28 * e;
+  // compressor
+  const c = lp.comp, open = stage === 3 ? span(E.comp - 0.35, E.comp + 0.75, T) : 0, w = Math.PI * 2 * 1.9 * T, run = 0.5 + 0.5 * Math.cos(w);
+  for (const s of [c.outM, c.inM]) { s.userData.u.uOpen.value = open; s.userData.u.uGlow.value = heat; } c.inn.visible = open > 0.01;
+  c.outM.emissive.set(0x7a1606); c.outM.emissiveIntensity = xray ? 0.55 : 0;
+  c.crank.rotation.y = w; const face = lerp(-0.002, 0.034, run); c.piston.position.x = face + 0.008;       // piston sweeps the bore; the gas glows as it is squeezed
+  const x0 = -0.011, gl = Math.max(0.002, face - x0); c.gas.scale.y = gl; c.gas.position.x = x0 + gl / 2; c.gasM.color.setRGB(1, 0.36, 0.09).multiplyScalar((0.35 + 2.6 * (1 - run) * (1 - run)) * (0.25 + 0.75 * heat));
+  c.wind.userData.u.uInt.value = 0.55 * heat; c.wind.userData.u.uT.value = T; const hu = c.hotM.userData.u; hu.uInt.value = 2.6 * heat; hu.uT.value = T * 1.3;
+  c.light.intensity = open * (0.10 + 0.42 * heat) + (xray ? 0.15 : 0); lp.blades.rotation.z = -T * 9;
 
-  // x-ray
-  setXray(xray > 0);
-  for (const mm of fridge.shellMats) mm.opacity = mm.userData.base.opacity * (1 - 0.87 * xg);
-  M.edge.opacity = 0.42 * xg;
-  M.steel.emissive.set(0x0a2a4a); M.steel.emissiveIntensity = 0.5 * xg;
-  M.compShell.emissive.set(0x7a1e08); M.compShell.emissiveIntensity = 0.9 * xg;
-
-  // frost and cold glow on the evaporator (inside the fridge and in the close-up)
-  const icy = inMacro ? smooth(E.icy - 0.3, E.icy + 0.8, T) : 0;
-  M.fin.emissiveIntensity = inMacro ? 0.03 + 0.16 * icy : 0.45 * frost;
-  M.evapPlate.emissiveIntensity = 0.3 * frost;
-
-  // refrigerant loop tubes: emissive temperature colour with travelling pulses
-  for (const s of loop.sections) {
-    const hot = s.name === 'discharge' || s.name === 'condenser';
-    const cold = s.name === 'evaporator' || s.name === 'suction';
-    let k = 0.55 * flow;
-    if (hot) k += 2.3 * heatLv + (s.name === 'condenser' ? 1.2 * push : 0);
-    if (s.name === 'liquid') k += 1.2 * heatLv;
-    if (cold) k += 1.6 * frost;
-    if (xray) k = hot ? 3.2 : cold ? 2.4 : 2.2;
-    s.mat.emissiveIntensity = k;
-    s.mat.emissiveMap.offset.x = -T * 0.7;
+  // air and heat ribbons
+  show(all, 0, T);
+  if (stage === 1) show(fx.room, (i) => 0.95 * smooth(E.dumps - 0.5 + i * 0.15, E.dumps + 0.4 + i * 0.15, T), T, (i) => 1.5 * smooth(E.dumps - 0.5 + i * 0.15, E.dumps + 1.2 + i * 0.15, T));
+  if (stage === 2) {
+    const out = 1 - smooth(s2.end - 1.2, s2.end - 0.5, T);
+    show(fx.inside, (i) => 0.5 * out * (1 - 0.75 * smooth(E.soak - 0.4, E.soak + 0.4, T)) * smooth(E.sealed + 0.6 + i * 0.12, E.sealed + 1.8 + i * 0.12, T), T);
+    show(fx.warm, (i) => 1.25 * out * smooth(E.soak - 0.1 + i * 0.12, E.soak + 0.7 + i * 0.12, T), T);
   }
-
-  // compressor: open a window in the shell (clipping) to reveal the glowing motor and pumping piston
-  const c = loop.cpos;
-  const zc = THREE.MathUtils.lerp(c.z - 0.14, c.z + 0.01, ease(cut));
-  loop.clip[0].constant = -zc; loop.clip[1].constant = c.y + 0.03; loop.clip[2].constant = -(c.y + 0.195);
-  loop.clip[3].constant = c.x - 0.085; loop.clip[4].constant = -(c.x + 0.085);
-  loop.internals.visible = cut > 0.01;
-  M.winding.emissiveIntensity = 0.3 + 3.2 * heatLv;
-  loop.piston.position.x = 0.02 + 0.012 * Math.sin(T * Math.PI * 2 * 5) * (0.3 + heatLv);
-  loop.coreLight.intensity = 1.6 * heatLv * cut;
-  loop.blades.rotation.x = T * 14;
-
-  // refrigerant particles along the loop
-  const F = loop.flow;
-  for (let i = 0; i < NFLOW; i++) {
-    const sDist = frac(i / NFLOW + T * 0.42 / F.L) * F.L;
-    let lo = 0, hi = F.cum.length - 1;
-    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (F.cum[mid] <= sDist) lo = mid; else hi = mid; }
-    const f = (sDist - F.cum[lo]) / Math.max(1e-6, F.cum[hi] - F.cum[lo]);
-    tmp.copy(F.pts[lo]).lerp(F.pts[hi], f);
-    const visible = F.vis[lo] && F.vis[hi] ? 1 : 0;
-    dummy.position.copy(tmp); dummy.scale.setScalar(flow * visible * (xray ? 1.35 : 1)); dummy.updateMatrix();
-    flowMesh.setMatrixAt(i, dummy.matrix);
-    const temp = THREE.MathUtils.lerp(F.temp[lo], F.temp[hi], f);
-    tempColor(temp, tmpC).multiplyScalar(2.2 + 1.8 * (temp > 0.5 ? heatLv : frost));
-    flowMesh.setColorAt(i, tmpC);
+  if (stage === 3) show(fx.coil, (i) => 0.6 * smooth(E.coils - 0.2 + i * 0.15, E.escape + 0.2 + i * 0.15, T), T, (i) => 1.5 * smooth(E.coils - 0.2 + i * 0.1, E.escape + 0.8 + i * 0.1, T));
+  if (xray) { show(fx.swirl, 0.8, T); show(fx.exhaust, 0.8, T); }
+  for (let i = 0; i < sparks.n; i++) {                        // embers off the hot pipes
+    const p = frac(T * (0.16 + 0.16 * hash(i)) + hash(i + 7)), k = stage === 3 ? heat * Math.sin(Math.PI * p) : xray ? 0.35 * Math.sin(Math.PI * p) : 0, near = i % 3 === 0;
+    const a = near ? [0.1 + (hash(i + 1) - 0.5) * 0.3, 0.2 + hash(i + 2) * 0.15] : [(hash(i + 1) - 0.5) * 0.66, 0.42 + hash(i + 2) * 0.75], kk = k * (near ? 1 : smooth(0.1, 0.8, push));
+    sparks.set(i, a[0] + 0.03 * Math.sin(T * 1.1 + i), a[1] + p * 0.3, lp.zC - 0.04 - p * 0.14 * hash(i + 3), 0.003 + 0.004 * hash(i + 4), 3.4 * kk, 1.2 * kk, 0.3 * kk);
   }
-  flowMesh.instanceMatrix.needsUpdate = true; flowMesh.instanceColor.needsUpdate = true;
+  sparks.commit(); sparks.points.visible = stage === 3 || xray;
 
-  // cold mist drifting off the evaporator inside the fridge
-  const mistLv = stage === 2 || stage === 3 ? frost * (stage === 3 ? 0.5 : 1) : 0.8 * xray;
-  tmpC2.set(0xbfeaff);
-  for (let i = 0; i < mist.count; i++) {
-    const p = frac(T * 0.22 + hash(i));
-    const x = (hash(i + 3) - 0.5) * 0.62, y = 1.0 + hash(i + 5) * 0.66 - p * 0.28, z = fridge.zEvap + 0.03 + p * 0.5;
-    mist.set(i, x + 0.03 * Math.sin(T * 0.8 + i), y, z, 0.05 + 0.16 * p, Math.sin(Math.PI * p) * 0.16 * mistLv, tmpC2);
+  // close-up
+  if (inM) {
+    const cool = smooth(E.cools - 0.2, E.cools + 1.4, T), jet = smooth(E.valve + 0.1, E.valve + 0.7, T), burst = smooth(E.drop - 0.2, E.drop + 0.9, T), ice = smooth(E.icy - 0.6, E.icy + 1.4, T), air = smooth(E.grabs - 0.3, E.grabs + 0.8, T);
+    const iu = mac.inM.userData.u; iu.uA.value.set(0xff4a14).lerp(new THREE.Color(0xffa040), cool); iu.uB.value.copy(iu.uA.value); set(mac.inM, lerp(1.9, 0.75, cool));
+    set(mac.tubeM, 0.05 + 0.3 * burst); set(mac.sucM, 0.5 * burst); mac.jetM.uniforms.uT.value = T; mac.jetM.uniforms.uO.value = jet * (0.8 + 0.6 * burst);
+    [[0.55 * burst], [0.4 * ice], [1.25 * jet * (0.35 + 0.65 * burst)], [0.35 * burst]].forEach(([o], i) => { mac.wisps[i].userData.u.uO.value = o; mac.wisps[i].userData.u.uT.value = T; });
+    mac.iceMesh.visible = ice > 0.01; const d = mac.iceMesh.userData, key2 = Math.round(ice * 200);
+    if (d.k !== key2) { d.k = key2; const o = new THREE.Object3D(); d.list.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(q[3], q[4], q[5]); o.scale.setScalar(Math.max(0.0001, q[6] * smooth(hash(i) * 0.6, hash(i) * 0.6 + 0.4, key2 / 200))); o.updateMatrix(); mac.iceMesh.setMatrixAt(i, o.matrix); }); mac.iceMesh.instanceMatrix.needsUpdate = true; }
+    mac.blue.intensity = 0.22 * burst;
+    show(fx.macro, (i) => 0.75 * smooth(i * 0.12, 0.6 + i * 0.12, air), T, 2);
+    for (let i = 0; i < dust.n; i++) { const p = frac(T * (0.25 + 0.3 * hash(i)) + hash(i + 3)), k = burst * Math.sin(Math.PI * p) * 0.9; dust.set(i, -0.1 + p * 0.95, (hash(i + 5) - 0.5) * 0.62 * Math.pow(p, 0.6), 0.09 + 0.1 * hash(i + 6), 0.004 + 0.006 * hash(i + 8), 0.7 * k, 1.5 * k, 2.1 * k); }
+    dust.commit();
   }
-  mist.commit();
-  // heat shimmer leaving the condenser into the room
-  tmpC2.set(0xff7a35);
-  for (let i = 0; i < heat.count; i++) {
-    const p = frac(T * 0.3 + hash(i + 50));
-    const x = (hash(i + 51) - 0.5) * 0.7, y = 0.45 + hash(i + 52) * 1.2 + p * 0.45, z = loop.zCond - 0.02 - p * 0.55;
-    heat.set(i, x + 0.04 * Math.sin(T * 1.3 + i), y, z, 0.05 + 0.14 * p, Math.sin(Math.PI * p) * 0.2 * escape, tmpC2);
-  }
-  heat.commit();
-
-  // ---------- close-up: valve -> mist -> fins ----------
-  if (inMacro) {
-    const cool = smooth(E.cools - 0.2, E.cools + 1.0, T);
-    const vap = 0.3 + 0.7 * smooth(E.drop - 0.3, E.drop + 0.7, T);
-    const airLv = smooth(E.air - 0.3, E.air + 0.8, T);
-    macro.inletMat.emissive.copy(HOT).lerp(WARM, cool); macro.inletMat.emissiveIntensity = 1.8; macro.inletMat.emissiveMap.offset.x = -T * 0.7;
-    macro.outletMat.emissiveIntensity = 0.8 + 2.2 * vap; macro.outletMat.emissiveMap.offset.x = -T * 0.9;
-    macro.frostCu.emissiveIntensity = 0.1 + 0.45 * icy;
-    for (let i = 0; i < vapour.count; i++) {
-      const p = frac(T * 0.5 + hash(i + 100));
-      const sp = Math.pow(p, 0.7);
-      const x = -0.29 + p * 0.95, y = 0.06 + (hash(i + 101) - 0.5) * 0.46 * sp, z = 0.05 + (hash(i + 102) - 0.5) * 0.2 * sp;
-      tmpC2.set(0xffffff).lerp(COLD, Math.min(1, p * 1.3));
-      vapour.set(i, x, y + 0.01 * Math.sin(T * 2 + i), z, 0.025 + 0.15 * p, Math.pow(Math.sin(Math.PI * p), 1.2) * 0.3 * vap, tmpC2);
-    }
-    vapour.commit();
-    tmpC2.set(0xe8f8ff);
-    for (let i = 0; i < sparkle.count; i++) {
-      const fx = -0.055 + Math.floor(hash(i + 200) * 64) * 0.01 + 0.002;
-      const tw2 = 0.35 + 0.65 * Math.max(0, Math.sin(T * 3 + i * 1.7));
-      sparkle.set(i, fx, (hash(i + 201) - 0.5) * 0.44, (hash(i + 202) - 0.5) * 0.15, 0.007, icy * tw2 * 0.8, tmpC2);
-    }
-    sparkle.commit();
-    tmpC2.set(0xcff4ff);
-    for (let i = 0; i < air.count; i++) {
-      const p = frac(T * 0.55 + hash(i + 300));
-      air.set(i, -0.04 + hash(i + 301) * 0.6, (hash(i + 302) - 0.5) * 0.42, 0.42 - p * 0.84, 0.014, Math.sin(Math.PI * p) * 0.45 * airLv, tmpC2);
-    }
-    air.commit();
-  }
-
-  // fades between the fridge and the close-up
-  const dip = (t0) => { const d = Math.abs(T - t0); return d < 0.3 ? 1 - ease(d / 0.3) : 0; };
-  fadeEl.style.opacity = Math.max(dip(s4.start), dip(s5.start));
-
-  updateCaptions(T);
-  labels.update(T, camera);
+  const dip = (a) => { const d = Math.abs(T - a); return d < 0.26 ? 1 - ease(d / 0.26) : 0; }; fadeEl.style.opacity = Math.max(dip(s4.start), dip(s5.start));
+  updateCaptions(T); labels.update(T, camera);
 }
-
-function seekTo(seconds) {
-  update(seconds);
-  composer.render();
-  return T;
-}
-window.seekTo = seekTo;
-window.TIMELINE = { duration: TL.duration, scenes: TL.scenes };
-
+function seekTo(s) { update(s); composer.render(); return T; }
+window.seekTo = seekTo; window.TIMELINE = { duration: TL.duration, scenes: TL.scenes };
 // ---------- preview: fit to window, HUD (H), play/pause with synced voiceover ----------
 function fit() {
   const s = Math.min(window.innerWidth / W, window.innerHeight / H);
