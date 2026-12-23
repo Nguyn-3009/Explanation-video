@@ -54,7 +54,7 @@ const MAC = v(10, 1, 0), mac = buildMacro(M); mac.g.position.copy(MAC); scene.ad
 
 // doors can dissolve from the left in the x-ray stage
 // the big flat faces get neutral side lights: they would mirror a whole blue rim light as the camera swings past
-const envPanels = makeStudioEnv(renderer, 0xc9d8e8, 0.7), flatMats = [M.steelL, M.steelR, M.steelD, M.backPanel]; for (const m of flatMats) m.envMap = envPanels;
+const envPanels = makeStudioEnv(renderer, 0xc9d8e8, 0.7), flatMats = [M.steelL, M.steelR, M.steelD, M.backPanel, M.glossBlack, M.doorGlass]; for (const m of flatMats) m.envMap = envPanels;
 const uX = { value: 0 }, doorMats = [M.steelL, M.steelR, M.steelD, M.handle, M.rubber, M.black, M.glossBlack];
 for (const m of [M.steelL, M.steelR, M.steelD, M.handle]) {
   m.onBeforeCompile = (s) => {
@@ -158,7 +158,8 @@ function update(t) {
   // the light rig and softboxes travel with the camera so the metal always reads well
   scene.environment = inM ? envMacro : envRoom;
   scene.environmentRotation.set(0, Y + (inM ? -0.7 : 0), 0); for (const m of flatMats) m.envMapRotation.copy(scene.environmentRotation);
-  const pa = -Y * 0.9 + (Y < 0 ? 0.08 : -0.02); panelLight.position.set(Math.sin(pa) * 2.6, 1.95, 0.34 + Math.cos(pa) * 2.6); panelLight.lookAt(0, 1.1, 0.34); panelLight.intensity = inM || stage === 3 ? 0 : xray ? 0.6 : 1.7; rimL.intensity = inM ? 0.15 : 0.7; rimR.intensity = inM ? 0.15 : 0.6;
+  const pa = -Y * 0.9 + (Y < 0 ? 0.08 : -0.02); panelLight.position.set(Math.sin(pa) * 2.6, 1.95, 0.34 + Math.cos(pa) * 2.6); panelLight.lookAt(0, 1.1, 0.34); panelLight.intensity = inM ? 0 : xray ? 0.6 : 1.7 * (1 - smooth(s3.start - 0.45, s3.start + 0.6, T));   // fades as the camera leaves the doors
+  rimL.intensity = inM ? 0.15 : 0.7; rimR.intensity = inM ? 0.15 : 0.6;
   const rel = (l, x, y, z) => { l.target.position.copy(tgt); l.position.set(x * Math.cos(Y) + z * Math.sin(Y), y, -x * Math.sin(Y) + z * Math.cos(Y)).add(tgt); };
   rel(key, -3.2, 5.0, 3.6); rel(rimL, -4, 1.6, -3.4); rel(rimR, 4, 1.4, -3.4);
   scene.environmentIntensity = xray ? 0.8 : inM ? 1.0 : 0.95;
@@ -172,7 +173,7 @@ function update(t) {
   const cutting = openK > 0.0005; fr.drawer.visible = !cutting; fr.half.visible = cutting; fr.halfR.visible = cutting;
   fr.front.position.set(1.5 * openK, 0, 0.12 * Math.sin(Math.PI * Math.min(1, openK * 1.6))); fr.front.visible = openK < 0.995;
   M.cut.opacity = smooth(0.55, 1, openK) * (0.85 + 0.15 * Math.sin(T * 2.4)); fr.cutG.visible = openK > 0.5;
-  fr.lamp.intensity = xray ? 0.2 : 0.3; const chill = stage === 2 ? smooth(E.sealed - 0.2, E.sealed + 1.2, T) : xray ? 1 : 0; fr.cold.intensity = 0.45 * chill;
+  fr.lamp.intensity = xray ? 0.2 : 0.3; const chill = stage === 2 ? smooth(E.sealed - 0.2, E.sealed + 1.2, T) * (1 - smooth(s2.end - 0.6, s2.end, T)) : xray ? 1 : 0; fr.cold.intensity = 0.45 * chill;
   if (xray) { fr.gm.uniforms.uO.value = 1; fr.edgeM.opacity = 0.5; }
   fr.duct.visible = !xray;
 
