@@ -10,7 +10,7 @@ import { buildCaptions, Labels, smooth } from './overlay.js';
 import { buildPhone, PH } from './phone.js';
 import { buildHand, buildGlove, buildSausage, fieldLines } from './props.js';
 
-const W = 1080, H = 1920, FOV = 24, rad = Math.PI / 180, RENDER = new URLSearchParams(location.search).has('render');
+const W = 1080, H = 1920, FOV = 24, rad = Math.PI / 180, QS = new URLSearchParams(location.search), RENDER = QS.has('render'), RS = +(QS.get('rs') || 1);   // rs: render scale, for fast motion checks
 const lerp = (a, b, t) => a + (b - a) * t, frac = (x) => x - Math.floor(x);
 const S = Object.fromEntries(TL.scenes.map((s) => [s.id, s]));
 const at = (word, scene, nth = 0) => { const w = TL.words.filter((x) => x.start >= S[scene].start - 0.01 && x.start < S[scene].end && x.word.toLowerCase().replace(/[^a-z']/g, '') === word)[nth]; if (!w) throw new Error(`no word ${word} in ${scene}`); return w.start; };
@@ -24,16 +24,16 @@ await Promise.all([document.fonts.load('800 80px Montserrat'), document.fonts.lo
 
 // ---------- renderer ----------
 const stageEl = document.getElementById('stage'), renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; stageEl.prepend(renderer.domElement);
+renderer.setPixelRatio(1); renderer.setSize(W * RS, H * RS); renderer.domElement.style.cssText += `;width:${W}px;height:${H}px`; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = RS === 1; renderer.shadowMap.type = THREE.PCFSoftShadowMap; stageEl.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = makeBackdrop(); scene.backgroundIntensity = 1.6; scene.environment = makeStudioEnv(renderer, 0x86bcff, 3.6);
 const camera = new THREE.PerspectiveCamera(FOV, W / H, 0.1, 60);
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * RS, H * RS, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.34, 0.55, 1.0)); composer.addPass(new OutputPass()); composer.addPass(makeGradePass());
 const key = new THREE.DirectionalLight(0xfff4ec, 1.8); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.008; key.shadow.radius = 7; Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: 1, far: 12 });
 const rimL = new THREE.DirectionalLight(0x5aa8ff, 1.3), rimR = new THREE.DirectionalLight(0x5aa8ff, 1.5); scene.add(key, key.target, rimL, rimL.target, rimR, rimR.target);
 
 // ---------- models ----------
-const M = makeMaterials(makeTextures()), ph = buildPhone(M); scene.add(ph.g);
+const M = makeMaterials(makeTextures()), ph = buildPhone(M); scene.add(ph.g); ph.mir.visible = RS === 1;
 const [hand, glove] = await Promise.all([buildHand('assets/models/hand.glb'), buildGlove('assets/models/hand.glb')]), saus = buildSausage(); scene.add(hand.g, glove.g, saus.g);
 const FP = v(-0.155, 0, -0.12), GP = v(0.17, 0, -0.10), HOOK_G = v(0.12, 0, -0.22), HOOK_S = v(0.02, 0, 0.16);
 const J = hand.joints, d1 = J['index-finger-phalanx-distal'], d2 = J['index-finger-phalanx-intermediate'], bx = PH.W / 2 - 0.03;
@@ -53,12 +53,12 @@ function track(keys) {
     for (let d = 0; d < D; d++) o.push((2 * c - 3 * q + 1) * keys[i][d] + (c - 2 * q + s) * h * tan[i][d] + (3 * q - 2 * c) * keys[i + 1][d] + (c - q) * h * tan[i + 1][d]); return o; };
 }
 const cam = track([ //  time            yaw pitch dist  target
-  [0, 20, 56, 6.0, 0.02, 0.05, 0.22], [S.hook.end - 0.4, 15, 54, 5.6, 0.0, 0.05, 0.22],
+  [0, 20, 56, 6.0, -0.05, 0.05, 0.22], [S.hook.end - 0.4, 15, 54, 5.6, -0.03, 0.05, 0.22],
   [E.press, -14, 46, 4.7, -0.04, 0.05, 0.12], [S.senses.end - 0.2, -8, 46, 4.7, 0, 0.05, 0.14],
   [E.wires, 38, 30, 5.0, 0, 0.06, 0.16], [E.keeps, 32, 32, 4.3, 0, 0.05, 0.12], [S.grid.end - 0.6, 24, 30, 4.4, 0, 0.05, 0.1],
   [E.salty, 6, 15, 5.0, -0.28, 0.36, 0], [E.lands - 0.9, 4, 15, 4.6, -0.22, 0.28, 0], [E.pulls + 0.6, 0, 16, 3.25, -0.05, 0.075, 0], [E.far + 0.8, -2, 17, 3.2, -0.05, 0.07, 0],
   [E.dip + 0.5, -8, 58, 4.4, -0.02, 0, 0.12], [E.check, -10, 64, 5.5, 0, 0, 0.24], [E.finds, -8, 64, 5.2, 0, 0, 0.23], [S.dip.end - 0.5, -4, 60, 4.7, 0.02, 0, 0.2],
-  [E.fluff, 2, 14, 3.7, 0.0, 0.10, 0], [E.too, 1, 12, 3.15, 0.02, 0.075, 0], [E.nobody, 0, 13, 3.3, 0.01, 0.08, 0],
+  [E.fluff, 2, 14, 3.7, 0.0, 0.10, 0], [E.too + 0.3, 5, 11, 2.75, 0.045, 0.06, 0], [E.nothing, 4, 11, 2.8, 0.04, 0.062, 0], [E.nobody - 0.5, 0, 14, 3.3, 0.01, 0.08, 0],
   [E.s2 + 0.7, -4, 15, 3.7, -0.05, 0.10, 0], [E.thinks, -8, 18, 3.5, -0.05, 0.08, 0], [S.sausage.end - 0.2, -10, 24, 3.8, -0.03, 0.07, 0.02],
   [E.never + 0.5, 6, 52, 5.4, -0.03, 0.05, 0.22], [E.missing, 12, 54, 5.1, -0.02, 0.03, 0.2], [TL.duration, 14, 55, 5.3, -0.02, 0.03, 0.2]]);
 
@@ -70,7 +70,7 @@ L('Salty water', () => v(-0.50, 0.80, 0.10).add(v(0, hand.g.position.y, 0)), E.s
 L('Pulled away', () => v(FP.x + 0.05, 0.03, FP.z), E.pulls + 0.4, E.far + 1.2, 200, -330);
 L('The dip', () => v(FP.x + 0.03, 0, FP.z), E.dip, E.check - 0.1, 210, -260);
 L('Touch chip', () => ph.CH.clone(), E.knows, S.dip.end - 0.2, 60, -560);
-L('Fluff and air', () => v(GP.x - 0.005, ph.topY() + 0.02, GP.z), E.fluff, E.nothing - 0.2, 40, -560);
+L('Fluff and air', () => v(GP.x - 0.005, ph.topY() + 0.02, GP.z), E.fluff, E.nothing - 0.2, -150, -420);
 L('Salty water', () => v(FP.x - 0.28, 0.24, 0).add(v(0, saus.g.position.y, 0)), E.full + 0.2, E.thinks, 160, -380);
 const fadeEl = document.getElementById('fade');
 
@@ -128,7 +128,7 @@ function update(t) {
   U.target.value.set(FP.x, FP.z, Math.max(win(E.finds, E.finds + 0.25, S.dip.end - 0.5, S.dip.end - 0.1, T), win(E.thinks, E.thinks + 0.3, S.sausage.end - 0.4, S.sausage.end, T)));
   const sg = smooth(E.finds + 0.4, E.knows + 0.5, T); sigU.h.value = sg * 1.15; sigU.o.value = win(E.finds + 0.3, E.finds + 0.5, S.dip.end - 0.4, S.dip.end, T); sig.visible = sigU.o.value > 0.003; ph.chipM.emissiveIntensity = 1.6 * win(E.knows + 0.3, E.knows + 0.7, S.dip.end - 0.3, S.dip.end + 0.2, T);
 
-  updateCaptions(T); labels.update(T, camera); fadeEl.style.opacity = Math.max(1 - smooth(0, 0.25, T), smooth(TL.duration - 0.35, TL.duration - 0.02, T));
+  updateCaptions(T); labels.update(T, camera); fadeEl.style.opacity = smooth(TL.duration - 0.35, TL.duration - 0.02, T);   // no fade-in: the first frame is the thumbnail
 }
 function seekTo(s) { update(s); composer.render(); return T; }
 window.seekTo = seekTo; window.TIMELINE = { duration: TL.duration, scenes: TL.scenes };

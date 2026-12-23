@@ -35,12 +35,27 @@ export async function buildHand(url) {
   return { ...o, joints: H.joints, axis: H.axis };
 }
 
+// Knit stitches: height is kept as half floats, because 8-bit steps show up as contour rings in close-ups.
 function knitTextures() {
-  const n = 128, mk = () => { const c = document.createElement('canvas'); c.width = c.height = n; return c; }, h = mk(), x = h.getContext('2d');
-  x.fillStyle = '#1a1a1a'; x.fillRect(0, 0, n, n);
-  for (const oy of [-n / 2, 0, n / 2, n]) for (const s of [-1, 1]) { x.save(); x.translate(n / 2 + s * n * 0.235, oy + n * 0.25); x.rotate(s * 0.52); for (let i = 7; i > 0; i--) { x.fillStyle = `rgba(255,255,255,${0.10 + 0.055 * (7 - i)})`; x.beginPath(); x.ellipse(0, 0, n * 0.030 * i, n * 0.056 * i, 0, 0, 7); x.fill(); } x.restore(); }
-  const c = mk(), y = c.getContext('2d'); y.drawImage(h, 0, 0); const d = y.getImageData(0, 0, n, n), r = rng(3); for (let i = 0; i < d.data.length; i += 4) { const k = 90 + d.data[i] * 0.62 + (r() - 0.5) * 44; d.data[i] = d.data[i + 1] = d.data[i + 2] = k; } y.putImageData(d, 0, 0);
-  return [h, c].map((k, i) => { const t = new THREE.CanvasTexture(k); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (i) t.colorSpace = THREE.SRGBColorSpace; return t; });
+  const n = 256, hf = new Uint16Array(n * n * 4), k = document.createElement('canvas'), r = rng(3); k.width = k.height = n;
+  const x = k.getContext('2d'), im = x.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let h = 0;
+    for (const s of [-1, 1]) for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+      const X = i / n - (0.5 + s * 0.235 + ox), Y = j / n - (0.25 + oy * 0.5 + 0.25), c = Math.cos(s * 0.52), q = Math.sin(s * 0.52);
+      for (const Z of oy === 1 ? [Y, Y - 0.5] : [Y]) {
+        const a = (X * c + Z * q) / 0.215, b = (-X * q + Z * c) / 0.40, d = 1 - a * a - b * b; if (d <= 0) continue;
+        h = Math.max(h, Math.pow(d, 0.7) * (0.93 + 0.07 * Math.cos((a * 1.5 + b * s * 1.1) * 9)));
+      }
+    }
+    const v = 0.1 + 0.62 * h, o = ((n - 1 - j) * n + i) * 4, e = (j * n + i) * 4, g = 90 + v * 158 + (r() - 0.5) * 30;
+    hf[o] = hf[o + 1] = hf[o + 2] = THREE.DataUtils.toHalfFloat(v); hf[o + 3] = THREE.DataUtils.toHalfFloat(1);
+    im.data[e] = im.data[e + 1] = im.data[e + 2] = g; im.data[e + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  const H = new THREE.DataTexture(hf, n, n, THREE.RGBAFormat, THREE.HalfFloatType), C = new THREE.CanvasTexture(k); C.colorSpace = THREE.SRGBColorSpace;
+  for (const t of [H, C]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; }
+  return [H, C];
 }
 export async function buildGlove(url, KN = 46) {
   const TH = 0.034, H = await loadHand(url, { pose: { ...POINT, index: [4, 26, 12] }, tilt: 42, levels: 2, knit: true }), grp = new THREE.Group(), U = { uSee: { value: 0 } };
