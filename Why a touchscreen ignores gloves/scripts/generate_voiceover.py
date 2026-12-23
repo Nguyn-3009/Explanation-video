@@ -14,6 +14,7 @@ from kokoro_onnx import Kokoro
 ROOT = Path(__file__).resolve().parent.parent
 VOICE, LANG, SPEED = "am_michael", "en-us", 1.0
 PAUSE_S = 0.35          # breath between paragraphs
+BEAT_S = 0.80           # longer beat before the last line, so the joke lands
 
 def main():
     ap = argparse.ArgumentParser()
@@ -27,9 +28,9 @@ def main():
         audio, sr = tts.create(p, voice=VOICE, speed=SPEED, lang=LANG)
         chunks.append(audio.astype(np.float32))
         if i < len(paragraphs) - 1:
-            chunks.append(np.zeros(int(PAUSE_S * sr), dtype=np.float32))
+            chunks.append(np.zeros(int((BEAT_S if i == len(paragraphs) - 2 else PAUSE_S) * sr), dtype=np.float32))
     lead = np.zeros(int(0.15 * sr), dtype=np.float32)          # tiny lead-in so the first word isn't clipped
-    tail = np.zeros(int(0.8 * sr), dtype=np.float32)           # room for the last visual to land
+    tail = np.zeros(int(1.6 * sr), dtype=np.float32)           # hold the posted comment on screen
     out = np.concatenate([lead, *chunks, tail])
     out = out / max(1e-6, np.abs(out).max()) * 0.89            # peak-normalise
     sf.write(ROOT / "voiceover.wav", out, sr)

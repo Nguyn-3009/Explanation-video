@@ -17,7 +17,7 @@ const at = (word, scene, nth = 0) => { const w = TL.words.filter((x) => x.start 
 const E = { glove: at('glove', 'hook'), saus: at('sausage', 'hook'), feel: at('feel', 'senses'), press: at('press', 'senses'), elec: at('electricity', 'senses'), under: at('under', 'grid'), wires: at('wires', 'grid'), see: at('see', 'grid'), keeps: at('keeps', 'grid'),
   body: at('body', 'finger'), salty: at('salty', 'finger'), moves: at('moves', 'finger'), lands: at('lands', 'finger'), pulls: at('pulls', 'finger'), far: at('far', 'finger'), dip: at('dip', 'dip'), check: at('checking', 'dip'), so: at('so', 'dip'), finds: at('finds', 'dip'), knows: at('knows', 'dip'), touched: at('touched', 'dip'),
   gl: at('glove', 'glove'), fluff: at('fluff', 'glove'), keep2: at('keeps', 'glove'), too: at('too', 'glove'), nothing: at('nothing', 'glove'), nobody: at("nobody's", 'glove'), s2: at('sausage', 'sausage'), full: at('full', 'sausage'), thinks: at('thinks', 'sausage'), fin: at('finger', 'sausage'),
-  never: at('never', 'ending'), noticed: at('noticed', 'ending'), missing: at('missing', 'ending') };
+  never: at('never', 'ending'), noticed: at('noticed', 'ending'), missing: at('missing', 'ending'), ty: at('finger', 'ask'), last: at('finger', 'ask', 1) };
 
 let done; window.__ready = new Promise((r) => { done = r; });
 await Promise.all([document.fonts.load('800 80px Montserrat'), document.fonts.load('600 30px Inter'), document.fonts.load('400 20px Inter')]); await document.fonts.ready;
@@ -60,7 +60,16 @@ const cam = track([ //  time            yaw pitch dist  target
   [E.dip + 0.5, -8, 58, 4.4, -0.02, 0, 0.12], [E.check, -10, 64, 5.5, 0, 0, 0.24], [E.finds, -8, 64, 5.2, 0, 0, 0.23], [S.dip.end - 0.5, -4, 60, 4.7, 0.02, 0, 0.2],
   [E.fluff, 2, 14, 3.7, 0.0, 0.10, 0], [E.too + 0.3, 5, 11, 2.75, 0.045, 0.06, 0], [E.nothing, 4, 11, 2.8, 0.04, 0.062, 0], [E.nobody - 0.5, 0, 14, 3.3, 0.01, 0.08, 0],
   [E.s2 + 0.7, -4, 15, 3.7, -0.05, 0.10, 0], [E.thinks, -8, 18, 3.5, -0.05, 0.08, 0], [S.sausage.end - 0.2, -10, 24, 3.8, -0.03, 0.07, 0.02],
-  [E.never + 0.5, 6, 52, 5.4, -0.03, 0.05, 0.22], [E.missing, 12, 54, 5.1, -0.02, 0.03, 0.2], [TL.duration, 14, 55, 5.3, -0.02, 0.03, 0.2]]);
+  [E.never + 0.5, 6, 52, 5.4, -0.03, 0.05, 0.22], [E.missing, 12, 54, 5.1, -0.02, 0.03, 0.2], [S.ask.start, 13, 55, 5.15, -0.02, 0.03, 0.2],
+  [E.ty - 0.1, -7, 60, 4.45, 0.02, 0, 0.19], [E.last, -4, 61, 4.3, 0.02, 0, 0.18], [E.last + 1.2, 2, 62, 4.2, 0, 0, 0.18], [TL.duration, 3, 62, 4.15, 0, 0, 0.18]]);
+
+// ---------- last scene: the finger types "finger" on the phone and posts it ----------
+const A0 = S.ask.start, POST = E.last + 0.18, TAPS = [...'finger'].map((ch, i) => ({ t: E.ty + 0.05 + i * 0.34, p: ph.chat.key(ch), k: ch })); TAPS.push({ t: POST, p: ph.chat.send, k: 'send' });
+function typing(t) {      // fingertip position (y = height above the glass) while typing
+  if (t <= TAPS[0].t) return TAPS[0].p.clone().setY(0.10 * (1 - smooth(TAPS[0].t - 0.2, TAPS[0].t - 0.03, t)));
+  for (let i = 0; i < TAPS.length - 1; i++) { const a = TAPS[i], b = TAPS[i + 1]; if (t < b.t) { const s = smooth(a.t + 0.05, b.t - 0.04, t); return a.p.clone().lerp(b.p, s).setY(Math.sin(Math.PI * s) * Math.min(0.10, 0.05 + 0.03 * (b.t - a.t))); } }
+  return TAPS[TAPS.length - 1].p.clone().setY(0.12 * smooth(POST + 0.06, POST + 0.4, t));
+}
 
 // ---------- labels: one at a time ----------
 const updateCaptions = buildCaptions(document.getElementById('captions'), TL.words), labels = new Labels(document.getElementById('labels'), document.getElementById('lines'));
@@ -89,22 +98,24 @@ function update(t) {
   const open = Math.max(win(E.under + 0.1, E.wires, E.keeps + 1.6, S.finger.start + 0.4, T), 0.13 * win(E.under, E.wires, S.sausage.end - 0.2, E.never + 0.4, T)), U = ph.U; ph.lift(open); const top = ph.topY(), gy = ph.gridY();
   const xray = win(E.under - 0.2, E.under + 1.1, S.sausage.end, S.sausage.end + 1.0, T); ph.panelM.opacity = lerp(1, 0.55, xray) - 0.33 * win(E.dip, E.check, S.dip.end - 0.4, S.dip.end + 0.6, T); ph.mir.material.uniforms.k.value = lerp(0.24, 0.10, xray);
   // picture on the screen: wakes for the sausage, sleeps again when we look inside
-  U.on.value = win(E.saus, E.saus + 0.15, E.elec - 1.2, E.elec - 0.2, T); U.map.value ??= null;
+  const ask = T >= A0; U.on.value = ask ? smooth(A0, A0 + 0.45, T) : win(E.saus, E.saus + 0.15, E.elec - 1.2, E.elec - 0.2, T); U.map.value = ask ? ph.chat.tex : ph.lock;
+  if (ask) { const n = TAPS.filter((q) => q.k !== 'send' && T >= q.t).length, hit = TAPS.find((q) => T >= q.t - 0.02 && T < q.t + 0.14), pst = smooth(POST + 0.08, POST + 0.42, T); ph.chat.draw(T < POST + 0.08 ? 'finger'.slice(0, n) : '', hit ? hit.k : '', pst, T < POST && (n > 0 && n < 6 || frac(T * 1.6) < 0.55)); }
   let tp = [0, 0, -1, 0]; const rip = (p, t0, d = 0.9) => { if (T >= t0 && T < t0 + d) tp = [p.x, p.z, (T - t0) / d * 0.75, 1 - smooth(t0 + d * 0.4, t0 + d, T)]; }; rip(HOOK_S, E.saus); rip(FP, E.touched, 1.0); rip(FP, E.fin, 1.0); U.tap.value.set(...tp);
   if (tp[2] >= 0 && T > E.saus + 0.9) U.tap.value.z = tp[2];
   // the grid and its electricity
-  const quiet = 0.62 + 0.25 * win(E.dip, E.dip + 0.6, S.glove.start - 0.4, S.glove.start + 0.4, T); U.int.value = Math.max(win(E.elec - 0.25, E.elec + 0.5, S.senses.end - 0.1, E.under + 0.5, T) * 0.7, smooth(E.under + 0.5, E.wires, T) * lerp(quiet * 0.55, quiet, smooth(E.keeps, E.keeps + 1.2, T))) * (1 - 0.25 * smooth(E.never, E.never + 1, T));
+  const quiet = 0.62 + 0.25 * win(E.dip, E.dip + 0.6, S.glove.start - 0.4, S.glove.start + 0.4, T); U.int.value = Math.max(win(E.elec - 0.25, E.elec + 0.5, S.senses.end - 0.1, E.under + 0.5, T) * 0.7, smooth(E.under + 0.5, E.wires, T) * lerp(quiet * 0.55, quiet, smooth(E.keeps, E.keeps + 1.2, T))) * (1 - 0.25 * smooth(E.never, E.never + 1, T)) * (1 - smooth(A0 - 0.25, A0 + 0.3, T));
   U.draw.value = T < E.under + 0.4 ? 1 : smooth(E.under + 0.4, E.wires + 0.9, T); U.t.value = T;
 
   // ---- bare hand
   const near = (a, b, c, d) => 1 - win(a, b, c, d, T);
-  const hAway = Math.min(near(5.35, E.feel + 0.1, S.senses.end - 0.7, E.under + 0.5), near(S.finger.start - 0.5, E.body + 0.3, S.glove.end - 0.2, S.glove.end + 0.9), near(S.ending.start + 0.1, E.never + 0.4, 90, 91));
+  const hAway = Math.min(near(5.35, E.feel + 0.1, S.senses.end - 0.7, E.under + 0.5), near(S.finger.start - 0.5, E.body + 0.3, S.glove.end - 0.2, S.glove.end + 0.9), near(S.ending.start + 0.1, E.never + 0.4, A0 - 0.7, A0 - 0.02));
   const lift1 = T < 12 ? 1 - smooth(E.feel - 0.1, E.press, T) : T < 54 ? 1 - smooth(E.lands - 0.55, E.lands + 0.05, T) : 1 - smooth(E.never, E.never + 0.6, T);
   hand.g.visible = hAway < 0.999; hand.g.position.set(FP.x - 1.9 * hAway, top + 0.9 * hAway + 0.15 * lift1 + (lift1 > 0.5 ? 0.008 * Math.sin(T * 1.7) : 0), FP.z + 0.25 * hAway);
-  const pull = Math.max(win(E.elec - 0.1, E.elec + 0.4, S.senses.end - 0.9, S.senses.end - 0.5, T) * 0, win(E.pulls, E.pulls + 1.0, S.glove.end - 0.4, S.glove.end - 0.05, T), smooth(E.never + 0.5, E.noticed + 0.3, T));
+  if (ask) { const q = typing(T), aw = 1 - win(A0 + 0.1, E.ty - 0.1, POST + 0.25, POST + 1.0, T); hand.g.visible = aw < 0.999; hand.g.rotation.y = Math.PI; hand.g.position.set(q.x + 1.9 * aw, top + q.y + 0.9 * aw, q.z + 0.25 * aw); } else hand.g.rotation.y = 0;
+  const pull = (1 - smooth(A0 - 0.5, A0 - 0.05, T)) * Math.max(win(E.elec - 0.1, E.elec + 0.4, S.senses.end - 0.9, S.senses.end - 0.5, T) * 0, win(E.pulls, E.pulls + 1.0, S.glove.end - 0.4, S.glove.end - 0.05, T), smooth(E.never + 0.5, E.noticed + 0.3, T));
   const sweep = T < S.glove.start - 0.6 ? smooth(E.salty - 0.1, E.salty + 1.5, T) : T < 55 ? 1 - smooth(S.glove.start - 0.6, S.glove.start + 0.5, T) : smooth(E.noticed - 0.5, E.missing - 0.3, T), solid = sweep <= 0.0005 ? -1 : sweep >= 0.9995 ? 9 : lerp(-0.05, 3.4, Math.pow(sweep, 1.25));
   const ghost = Math.max(win(S.dip.start - 0.1, E.dip + 0.3, S.glove.start - 0.8, S.glove.start - 0.1, T), smooth(E.noticed + 0.2, E.missing, T) * 0.97);
-  hand.set(solid, lerp(1, 0.04, ghost), T, 0.55 * pull);
+  hand.set(ask ? -1 : solid, ask ? 1 : lerp(1, 0.04, ghost), T, 0.55 * pull);
 
   // ---- glove
   const gAway = Math.min(T < 10 ? smooth(E.glove + 0.95, E.glove + 1.8, T) : 1, near(S.glove.start - 0.3, E.gl + 0.35, S.sausage.end - 0.3, S.sausage.end + 0.7)), hook = T < 10, gp = hook ? HOOK_G : GP;

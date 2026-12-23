@@ -1,7 +1,7 @@
 """Transcribe voiceover.wav with faster-whisper and write src/timeline.json.
 
 timeline.json = { duration, words: [{word,start,end}], scenes: [{id,name,start,end,text}] }
-Scenes map the script's eight paragraphs to the eight visual stages. Each paragraph's first word is
+Scenes map the script's nine paragraphs to the nine visual stages. Each paragraph's first word is
 found in the transcript by aligning the script's words to Whisper's words (difflib), so a word
 Whisper hears slightly differently doesn't shift a boundary.
 """
@@ -14,7 +14,7 @@ from faster_whisper import WhisperModel
 
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = [("hook", "Hook"), ("senses", "What it senses"), ("grid", "The grid"), ("finger", "The finger"),
-          ("dip", "The dip"), ("glove", "The glove"), ("sausage", "The sausage"), ("ending", "Ending")]
+          ("dip", "The dip"), ("glove", "The glove"), ("sausage", "The sausage"), ("ending", "Ending"), ("ask", "Your turn")]
 
 def norm(w): return re.sub(r"[^a-z0-9']", "", w.lower())
 

@@ -17,6 +17,27 @@ function wallpaper() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
+// The comment box for the last scene: a keyboard that types letter by letter, then posts. Redrawn only when its state changes.
+function commentScreen() {
+  const w = 1024, h = 2197, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const pos = (px, py) => v((px / w - 0.5) * (PH.W - 0.056), 0, (py / h - 0.5) * (PH.L - 0.056)), keys = {}, KY = 1400, KH = 150, KW = 86, G = 12;
+  ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach((r, j) => { const x0 = (w - r.length * KW - (r.length - 1) * G) / 2; [...r].forEach((ch, i) => { keys[ch] = [x0 + i * (KW + G), KY + j * (KH + 24)]; }); });
+  const box = (a, b, ww, hh, r, f) => { x.fillStyle = f; x.beginPath(); x.roundRect(a, b, ww, hh, r); x.fill(); }, SEND = [908, 1245], text = (s, a, b, px, f, wt = 600, al = 'left') => { x.font = `${wt} ${px}px Inter`; x.fillStyle = f; x.textAlign = al; x.fillText(s, a, b); };
+  const row = (y, col, a, b) => { x.fillStyle = col; x.beginPath(); x.arc(130, y + 60, 52, 0, 7); x.fill(); box(220, y + 14, a, 30, 15, '#46566b'); box(220, y + 72, b, 30, 15, '#2f3c4d'); };
+  let last = '';
+  const draw = (typed, key, post, caret) => { const id = [typed, key, post.toFixed(3), caret].join('|'); if (id === last) return; last = id;
+    x.fillStyle = '#121a26'; x.fillRect(0, 0, w, h); text('Comments', w / 2, 205, 62, '#ffffff', 600, 'center'); box(0, 262, w, 3, 0, '#2a3546');
+    const y = 330, dn = 250 * post; row(y + dn, '#5b7fa8', 430, 610); row(y + 210 + dn, '#8a6f9e', 350, 520); row(y + 420 + dn, '#5f9a8c', 470, 380);
+    if (post > 0) { x.globalAlpha = post; box(44, y - 34, w - 88, 210, 40, '#1f3550'); x.fillStyle = '#ffc83d'; x.beginPath(); x.arc(150, y + 71, 58, 0, 7); x.fill(); text('finger', 250, y + 106, 112, '#ffffff'); x.globalAlpha = 1; }
+    x.fillStyle = '#121a26'; x.fillRect(0, 1130, w, h - 1130); box(0, 1130, w, 3, 0, '#2a3546');
+    box(44, 1165, 780, 160, 80, '#263346'); if (typed) text(typed, 100, 1280, 104, '#ffffff'); else text('Add a comment', 100, 1266, 60, '#8494a8', 400);
+    x.font = '600 104px Inter'; if (caret) box((typed ? 108 + x.measureText(typed).width : 88), 1195, 6, 100, 3, '#ffc83d');
+    x.fillStyle = key === 'send' ? '#9fd8ff' : typed ? '#2f9dff' : '#33445a'; x.beginPath(); x.arc(...SEND, 76, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 13; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(908, 1282); x.lineTo(908, 1210); x.moveTo(876, 1240); x.lineTo(908, 1208); x.lineTo(940, 1240); x.stroke();
+    for (const [ch, [a, b]] of Object.entries(keys)) { box(a, b, KW, KH, 18, key === ch ? '#2f9dff' : '#34435a'); text(ch, a + KW / 2, b + 97, 66, '#ffffff', 400, 'center'); }
+    box(230, KY + 3 * (KH + 24), 564, 128, 18, '#34435a'); t.needsUpdate = true; };
+  draw('', '', 0, true); return { tex: t, draw, key: (ch) => pos(keys[ch][0] + KW / 2, keys[ch][1] + KH * 0.62), send: pos(...SEND) };
+}
+
 export function buildPhone(M) {
   const g = new THREE.Group(), { W, L, T, R } = PH, U = { on: { value: 0 }, tap: { value: new THREE.Vector4(0, 0, -1, 0) }, int: { value: 0 }, draw: { value: 1 }, t: { value: 0 }, scan: { value: new THREE.Vector2(0, 0) }, target: { value: new THREE.Vector3(0, 0, 0) },
     dips: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] }, refl: { value: 0.22 }, map: { value: wallpaper() } };
@@ -72,5 +93,5 @@ export function buildPhone(M) {
   mir.material.transparent = true; mir.material.blending = THREE.AdditiveBlending; mir.material.depthWrite = false; mir.rotation.x = -Math.PI / 2; mir.position.y = 0.0002; mir.renderOrder = 10; glass.add(mir);
   // ---- signal path from the touched spot to the chip
   const lift = (e) => { glass.position.y = 0.30 * e; gridG.position.y = 0.145 * e; edge.material.opacity = 0.12 + 0.5 * Math.min(1, e * 3); gridEdge.material.opacity = 0.10 * Math.min(1, e * 3); };
-  return { g, U, glass, gridG, disp, panelM, chipM, CH, mir, lift, gridY: () => gridG.position.y - 0.0115, topY: () => glass.position.y };
+  return { g, U, lock: U.map.value, chat: commentScreen(), glass, gridG, disp, panelM, chipM, CH, mir, lift, gridY: () => gridG.position.y - 0.0115, topY: () => glass.position.y };
 }

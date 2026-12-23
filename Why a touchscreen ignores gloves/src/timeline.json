@@ -1,5 +1,5 @@
 {
- "duration": 62.557,
+ "duration": 68.275,
  "words": [
   {
    "word": "Your",
@@ -845,6 +845,66 @@
    "word": "missing.",
    "start": 61.12,
    "end": 61.46
+  },
+  {
+   "word": "Now",
+   "start": 62.52,
+   "end": 62.86
+  },
+  {
+   "word": "type",
+   "start": 62.86,
+   "end": 63.28
+  },
+  {
+   "word": "\u201cfinger\u201d",
+   "start": 63.28,
+   "end": 63.82
+  },
+  {
+   "word": "if",
+   "start": 63.82,
+   "end": 64.42
+  },
+  {
+   "word": "you're",
+   "start": 64.42,
+   "end": 64.56
+  },
+  {
+   "word": "commenting",
+   "start": 64.56,
+   "end": 64.96
+  },
+  {
+   "word": "on",
+   "start": 64.96,
+   "end": 65.24
+  },
+  {
+   "word": "this",
+   "start": 65.24,
+   "end": 65.4
+  },
+  {
+   "word": "video",
+   "start": 65.4,
+   "end": 65.74
+  },
+  {
+   "word": "with",
+   "start": 65.74,
+   "end": 65.96
+  },
+  {
+   "word": "your",
+   "start": 65.96,
+   "end": 66.08
+  },
+  {
+   "word": "finger.",
+   "start": 66.08,
+   "end": 66.46
   }
  ],
  "scenes": [
@@ -901,8 +961,15 @@
    "id": "ending",
    "name": "Ending",
    "start": 56.72,
-   "end": 62.557,
+   "end": 62.4,
    "text": "Your phone never felt your touch. It just noticed something was missing."
+  },
+  {
+   "id": "ask",
+   "name": "Your turn",
+   "start": 62.4,
+   "end": 68.275,
+   "text": "Now, type \"finger\" if you're commenting on this video with your finger."
   }
  ]
 }
