@@ -1,0 +1,908 @@
+{
+ "duration": 62.557,
+ "words": [
+  {
+   "word": "Your",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "word": "phone",
+   "start": 0.3,
+   "end": 0.66
+  },
+  {
+   "word": "ignores",
+   "start": 0.66,
+   "end": 1.16
+  },
+  {
+   "word": "your",
+   "start": 1.16,
+   "end": 1.36
+  },
+  {
+   "word": "glove,",
+   "start": 1.36,
+   "end": 1.76
+  },
+  {
+   "word": "but",
+   "start": 2.04,
+   "end": 2.26
+  },
+  {
+   "word": "it'll",
+   "start": 2.26,
+   "end": 2.44
+  },
+  {
+   "word": "answer",
+   "start": 2.44,
+   "end": 2.78
+  },
+  {
+   "word": "to",
+   "start": 2.78,
+   "end": 3.0
+  },
+  {
+   "word": "a",
+   "start": 3.0,
+   "end": 3.18
+  },
+  {
+   "word": "sausage,",
+   "start": 3.18,
+   "end": 3.58
+  },
+  {
+   "word": "seriously.",
+   "start": 4.0,
+   "end": 4.48
+  },
+  {
+   "word": "That's",
+   "start": 5.3,
+   "end": 5.64
+  },
+  {
+   "word": "because",
+   "start": 5.64,
+   "end": 5.86
+  },
+  {
+   "word": "your",
+   "start": 5.86,
+   "end": 6.1
+  },
+  {
+   "word": "phone",
+   "start": 6.1,
+   "end": 6.52
+  },
+  {
+   "word": "doesn't",
+   "start": 6.52,
+   "end": 6.9
+  },
+  {
+   "word": "feel",
+   "start": 6.9,
+   "end": 7.08
+  },
+  {
+   "word": "you",
+   "start": 7.08,
+   "end": 7.26
+  },
+  {
+   "word": "press.",
+   "start": 7.26,
+   "end": 7.52
+  },
+  {
+   "word": "It",
+   "start": 8.08,
+   "end": 8.22
+  },
+  {
+   "word": "feels",
+   "start": 8.22,
+   "end": 8.54
+  },
+  {
+   "word": "electricity.",
+   "start": 8.54,
+   "end": 9.24
+  },
+  {
+   "word": "Under",
+   "start": 10.02,
+   "end": 10.22
+  },
+  {
+   "word": "the",
+   "start": 10.22,
+   "end": 10.38
+  },
+  {
+   "word": "glass",
+   "start": 10.38,
+   "end": 10.72
+  },
+  {
+   "word": "is",
+   "start": 10.72,
+   "end": 11.0
+  },
+  {
+   "word": "a",
+   "start": 11.0,
+   "end": 11.12
+  },
+  {
+   "word": "grid",
+   "start": 11.12,
+   "end": 11.32
+  },
+  {
+   "word": "of",
+   "start": 11.32,
+   "end": 11.46
+  },
+  {
+   "word": "wires,",
+   "start": 11.46,
+   "end": 11.9
+  },
+  {
+   "word": "so",
+   "start": 12.36,
+   "end": 12.58
+  },
+  {
+   "word": "thin",
+   "start": 12.58,
+   "end": 12.88
+  },
+  {
+   "word": "you",
+   "start": 12.88,
+   "end": 13.08
+  },
+  {
+   "word": "can't",
+   "start": 13.08,
+   "end": 13.44
+  },
+  {
+   "word": "see",
+   "start": 13.44,
+   "end": 13.62
+  },
+  {
+   "word": "them.",
+   "start": 13.62,
+   "end": 13.84
+  },
+  {
+   "word": "Your",
+   "start": 14.44,
+   "end": 14.6
+  },
+  {
+   "word": "phone",
+   "start": 14.6,
+   "end": 15.0
+  },
+  {
+   "word": "keeps",
+   "start": 15.0,
+   "end": 15.34
+  },
+  {
+   "word": "a",
+   "start": 15.34,
+   "end": 15.58
+  },
+  {
+   "word": "tiny",
+   "start": 15.58,
+   "end": 15.94
+  },
+  {
+   "word": "bit",
+   "start": 15.94,
+   "end": 16.18
+  },
+  {
+   "word": "of",
+   "start": 16.18,
+   "end": 16.28
+  },
+  {
+   "word": "electricity",
+   "start": 16.28,
+   "end": 16.82
+  },
+  {
+   "word": "on",
+   "start": 16.82,
+   "end": 17.2
+  },
+  {
+   "word": "that",
+   "start": 17.2,
+   "end": 17.4
+  },
+  {
+   "word": "grid.",
+   "start": 17.4,
+   "end": 17.68
+  },
+  {
+   "word": "Now",
+   "start": 18.24,
+   "end": 18.56
+  },
+  {
+   "word": "your",
+   "start": 18.56,
+   "end": 18.8
+  },
+  {
+   "word": "body",
+   "start": 18.8,
+   "end": 19.16
+  },
+  {
+   "word": "is",
+   "start": 19.16,
+   "end": 19.38
+  },
+  {
+   "word": "mostly",
+   "start": 19.38,
+   "end": 19.78
+  },
+  {
+   "word": "salty",
+   "start": 19.78,
+   "end": 20.22
+  },
+  {
+   "word": "water,",
+   "start": 20.22,
+   "end": 20.68
+  },
+  {
+   "word": "and",
+   "start": 21.04,
+   "end": 21.22
+  },
+  {
+   "word": "electricity",
+   "start": 21.22,
+   "end": 21.7
+  },
+  {
+   "word": "moves",
+   "start": 21.7,
+   "end": 22.34
+  },
+  {
+   "word": "easily",
+   "start": 22.34,
+   "end": 22.92
+  },
+  {
+   "word": "through",
+   "start": 22.92,
+   "end": 23.24
+  },
+  {
+   "word": "salty",
+   "start": 23.24,
+   "end": 23.68
+  },
+  {
+   "word": "water.",
+   "start": 23.68,
+   "end": 24.1
+  },
+  {
+   "word": "So",
+   "start": 24.64,
+   "end": 24.88
+  },
+  {
+   "word": "when",
+   "start": 24.88,
+   "end": 25.04
+  },
+  {
+   "word": "your",
+   "start": 25.04,
+   "end": 25.14
+  },
+  {
+   "word": "finger",
+   "start": 25.14,
+   "end": 25.42
+  },
+  {
+   "word": "lands,",
+   "start": 25.42,
+   "end": 25.92
+  },
+  {
+   "word": "it",
+   "start": 26.32,
+   "end": 26.46
+  },
+  {
+   "word": "pulls",
+   "start": 26.46,
+   "end": 26.72
+  },
+  {
+   "word": "a",
+   "start": 26.72,
+   "end": 26.96
+  },
+  {
+   "word": "little",
+   "start": 26.96,
+   "end": 27.1
+  },
+  {
+   "word": "of",
+   "start": 27.1,
+   "end": 27.3
+  },
+  {
+   "word": "that",
+   "start": 27.3,
+   "end": 27.48
+  },
+  {
+   "word": "electricity",
+   "start": 27.48,
+   "end": 28.04
+  },
+  {
+   "word": "away.",
+   "start": 28.04,
+   "end": 28.5
+  },
+  {
+   "word": "Far",
+   "start": 28.5,
+   "end": 29.4
+  },
+  {
+   "word": "too",
+   "start": 29.4,
+   "end": 29.72
+  },
+  {
+   "word": "little",
+   "start": 29.72,
+   "end": 29.94
+  },
+  {
+   "word": "to",
+   "start": 29.94,
+   "end": 30.14
+  },
+  {
+   "word": "feel.",
+   "start": 30.14,
+   "end": 30.48
+  },
+  {
+   "word": "That",
+   "start": 31.04,
+   "end": 31.26
+  },
+  {
+   "word": "leaves",
+   "start": 31.26,
+   "end": 31.54
+  },
+  {
+   "word": "a",
+   "start": 31.54,
+   "end": 31.72
+  },
+  {
+   "word": "small",
+   "start": 31.72,
+   "end": 32.06
+  },
+  {
+   "word": "dip",
+   "start": 32.06,
+   "end": 32.34
+  },
+  {
+   "word": "in",
+   "start": 32.34,
+   "end": 32.54
+  },
+  {
+   "word": "one",
+   "start": 32.54,
+   "end": 32.78
+  },
+  {
+   "word": "spot.",
+   "start": 32.78,
+   "end": 33.06
+  },
+  {
+   "word": "Your",
+   "start": 33.8,
+   "end": 33.94
+  },
+  {
+   "word": "phone",
+   "start": 33.94,
+   "end": 34.34
+  },
+  {
+   "word": "keeps",
+   "start": 34.34,
+   "end": 34.64
+  },
+  {
+   "word": "checking",
+   "start": 34.64,
+   "end": 35.08
+  },
+  {
+   "word": "the",
+   "start": 35.08,
+   "end": 35.3
+  },
+  {
+   "word": "whole",
+   "start": 35.3,
+   "end": 35.52
+  },
+  {
+   "word": "grid",
+   "start": 35.52,
+   "end": 35.92
+  },
+  {
+   "word": "many",
+   "start": 35.92,
+   "end": 36.5
+  },
+  {
+   "word": "times",
+   "start": 36.5,
+   "end": 36.9
+  },
+  {
+   "word": "a",
+   "start": 36.9,
+   "end": 37.1
+  },
+  {
+   "word": "second,",
+   "start": 37.1,
+   "end": 37.4
+  },
+  {
+   "word": "so",
+   "start": 37.78,
+   "end": 38.06
+  },
+  {
+   "word": "it",
+   "start": 38.06,
+   "end": 38.2
+  },
+  {
+   "word": "finds",
+   "start": 38.2,
+   "end": 38.56
+  },
+  {
+   "word": "the",
+   "start": 38.56,
+   "end": 38.82
+  },
+  {
+   "word": "dip",
+   "start": 38.82,
+   "end": 39.1
+  },
+  {
+   "word": "and",
+   "start": 39.1,
+   "end": 39.32
+  },
+  {
+   "word": "knows",
+   "start": 39.32,
+   "end": 39.58
+  },
+  {
+   "word": "exactly",
+   "start": 39.58,
+   "end": 40.08
+  },
+  {
+   "word": "where",
+   "start": 40.08,
+   "end": 40.42
+  },
+  {
+   "word": "you",
+   "start": 40.42,
+   "end": 40.56
+  },
+  {
+   "word": "touched.",
+   "start": 40.56,
+   "end": 40.94
+  },
+  {
+   "word": "But",
+   "start": 41.5,
+   "end": 41.68
+  },
+  {
+   "word": "a",
+   "start": 41.68,
+   "end": 41.78
+  },
+  {
+   "word": "glove",
+   "start": 41.78,
+   "end": 42.04
+  },
+  {
+   "word": "is",
+   "start": 42.04,
+   "end": 42.32
+  },
+  {
+   "word": "just",
+   "start": 42.32,
+   "end": 42.54
+  },
+  {
+   "word": "fluff",
+   "start": 42.54,
+   "end": 42.9
+  },
+  {
+   "word": "and",
+   "start": 42.9,
+   "end": 43.18
+  },
+  {
+   "word": "air.",
+   "start": 43.18,
+   "end": 43.52
+  },
+  {
+   "word": "It",
+   "start": 44.02,
+   "end": 44.22
+  },
+  {
+   "word": "keeps",
+   "start": 44.22,
+   "end": 44.46
+  },
+  {
+   "word": "your",
+   "start": 44.46,
+   "end": 44.64
+  },
+  {
+   "word": "finger",
+   "start": 44.64,
+   "end": 44.96
+  },
+  {
+   "word": "too",
+   "start": 44.96,
+   "end": 45.22
+  },
+  {
+   "word": "far",
+   "start": 45.22,
+   "end": 45.6
+  },
+  {
+   "word": "from",
+   "start": 45.6,
+   "end": 45.8
+  },
+  {
+   "word": "the",
+   "start": 45.8,
+   "end": 45.94
+  },
+  {
+   "word": "grid.",
+   "start": 45.94,
+   "end": 46.24
+  },
+  {
+   "word": "So",
+   "start": 46.74,
+   "end": 47.0
+  },
+  {
+   "word": "nothing",
+   "start": 47.0,
+   "end": 47.24
+  },
+  {
+   "word": "gets",
+   "start": 47.24,
+   "end": 47.58
+  },
+  {
+   "word": "pulled",
+   "start": 47.58,
+   "end": 47.88
+  },
+  {
+   "word": "away,",
+   "start": 47.88,
+   "end": 48.24
+  },
+  {
+   "word": "there's",
+   "start": 48.5,
+   "end": 48.72
+  },
+  {
+   "word": "no",
+   "start": 48.72,
+   "end": 48.92
+  },
+  {
+   "word": "dip,",
+   "start": 48.92,
+   "end": 49.22
+  },
+  {
+   "word": "and",
+   "start": 49.46,
+   "end": 49.58
+  },
+  {
+   "word": "your",
+   "start": 49.58,
+   "end": 49.74
+  },
+  {
+   "word": "phone",
+   "start": 49.74,
+   "end": 50.14
+  },
+  {
+   "word": "thinks",
+   "start": 50.14,
+   "end": 50.46
+  },
+  {
+   "word": "nobody's",
+   "start": 50.46,
+   "end": 51.14
+  },
+  {
+   "word": "there.",
+   "start": 51.14,
+   "end": 51.36
+  },
+  {
+   "word": "And",
+   "start": 51.8,
+   "end": 52.08
+  },
+  {
+   "word": "the",
+   "start": 52.08,
+   "end": 52.22
+  },
+  {
+   "word": "sausage,",
+   "start": 52.22,
+   "end": 52.6
+  },
+  {
+   "word": "it's",
+   "start": 53.16,
+   "end": 53.4
+  },
+  {
+   "word": "full",
+   "start": 53.4,
+   "end": 53.6
+  },
+  {
+   "word": "of",
+   "start": 53.6,
+   "end": 53.72
+  },
+  {
+   "word": "salty",
+   "start": 53.72,
+   "end": 54.08
+  },
+  {
+   "word": "water",
+   "start": 54.08,
+   "end": 54.44
+  },
+  {
+   "word": "too,",
+   "start": 54.44,
+   "end": 54.82
+  },
+  {
+   "word": "so",
+   "start": 55.2,
+   "end": 55.42
+  },
+  {
+   "word": "your",
+   "start": 55.42,
+   "end": 55.58
+  },
+  {
+   "word": "phone",
+   "start": 55.58,
+   "end": 55.94
+  },
+  {
+   "word": "thinks",
+   "start": 55.94,
+   "end": 56.28
+  },
+  {
+   "word": "it's",
+   "start": 56.28,
+   "end": 56.46
+  },
+  {
+   "word": "a",
+   "start": 56.46,
+   "end": 56.54
+  },
+  {
+   "word": "finger.",
+   "start": 56.54,
+   "end": 56.84
+  },
+  {
+   "word": "Your",
+   "start": 56.84,
+   "end": 57.58
+  },
+  {
+   "word": "phone",
+   "start": 57.58,
+   "end": 57.94
+  },
+  {
+   "word": "never",
+   "start": 57.94,
+   "end": 58.32
+  },
+  {
+   "word": "felt",
+   "start": 58.32,
+   "end": 58.62
+  },
+  {
+   "word": "your",
+   "start": 58.62,
+   "end": 58.82
+  },
+  {
+   "word": "touch.",
+   "start": 58.82,
+   "end": 59.2
+  },
+  {
+   "word": "It",
+   "start": 59.7,
+   "end": 59.84
+  },
+  {
+   "word": "just",
+   "start": 59.84,
+   "end": 60.04
+  },
+  {
+   "word": "noticed",
+   "start": 60.04,
+   "end": 60.4
+  },
+  {
+   "word": "something",
+   "start": 60.4,
+   "end": 60.86
+  },
+  {
+   "word": "was",
+   "start": 60.86,
+   "end": 61.12
+  },
+  {
+   "word": "missing.",
+   "start": 61.12,
+   "end": 61.46
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "name": "Hook",
+   "start": 0.0,
+   "end": 5.18,
+   "text": "Your phone ignores your glove. But it'll answer to a sausage. Seriously."
+  },
+  {
+   "id": "senses",
+   "name": "What it senses",
+   "start": 5.18,
+   "end": 9.9,
+   "text": "That's because your phone doesn't feel you press. It feels electricity."
+  },
+  {
+   "id": "grid",
+   "name": "The grid",
+   "start": 9.9,
+   "end": 18.12,
+   "text": "Under the glass is a grid of wires, so thin you can't see them. Your phone keeps a tiny bit of electricity on that grid."
+  },
+  {
+   "id": "finger",
+   "name": "The finger",
+   "start": 18.12,
+   "end": 30.92,
+   "text": "Now, your body is mostly salty water, and electricity moves easily through salty water. So when your finger lands, it pulls a little of that electricity away. Far too little to feel."
+  },
+  {
+   "id": "dip",
+   "name": "The dip",
+   "start": 30.92,
+   "end": 41.38,
+   "text": "That leaves a small dip in one spot. Your phone keeps checking the whole grid, many times a second. So it finds the dip, and knows exactly where you touched."
+  },
+  {
+   "id": "glove",
+   "name": "The glove",
+   "start": 41.38,
+   "end": 51.68,
+   "text": "But a glove is just fluff and air. It keeps your finger too far from the grid. So nothing gets pulled away, there's no dip, and your phone thinks nobody's there."
+  },
+  {
+   "id": "sausage",
+   "name": "The sausage",
+   "start": 51.68,
+   "end": 56.72,
+   "text": "And the sausage? It's full of salty water too. So your phone thinks it's a finger."
+  },
+  {
+   "id": "ending",
+   "name": "Ending",
+   "start": 56.72,
+   "end": 62.557,
+   "text": "Your phone never felt your touch. It just noticed something was missing."
+  }
+ ]
+}
