@@ -35,13 +35,14 @@ function ffmpeg(args) {
 
 const server = await serve(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const started = Date.now(); let doneFrames = 0;
+const started = Date.now(); let doneFrames = 0, loading = Promise.resolve();
 
 async function worker(w, a, b) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('[page]', e.message));
-  await page.goto(`http://localhost:${PORT}/?render=1`);
-  await page.evaluate(() => window.__ready);
+  // load one page at a time: building the scene and compiling shaders is heavy on a CPU-only machine
+  const load = loading.then(async () => { await page.goto(`http://localhost:${PORT}/?render=1`, { timeout: 180000 }); await page.evaluate(() => window.__ready); });
+  loading = load.catch(() => {}); await load;
   const seg = join(TMP, `seg_${String(w).padStart(2, '0')}.mp4`);
   const enc = ffmpeg(['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
     ...(SCALE !== 1 ? ['-vf', `scale=${W}:${H}:flags=lanczos`] : []),
