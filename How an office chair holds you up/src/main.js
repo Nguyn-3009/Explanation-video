@@ -74,7 +74,7 @@ function update(t) {
   const gasOn = smooth(7.0, 8.0, T) * (1 - smooth(61.9, 62.7, T)), gasUp = 1 + 0.5 * win(10.8, 11.3, 12.2, 13.0, T) + 0.35 * push + 0.6 * win(60.4, 61.0, 61.8, 62.5, T) - 0.35 * win(18.2, 18.9, 25.0, 25.9, T); ch.pts.visible = ch.volA.visible = ch.volB.visible = ch.glass.visible = gasOn > 0.002; if (gasOn > 0.002) ch.setGas(T, h, ha, hb, gasOn * gasUp, H * RS / 2 / Math.tan(FOV * rad / 2)); ch.glass.material.uniforms.uO.value = gasOn;
   ch.red.emissiveIntensity = 0.10 + 0.45 * win(13.1, 13.6, 14.6, 15.2, T) + 0.35 * win(18.0, 18.6, 20.4, 21.2, T); ch.brass.emissiveIntensity = 0.10 + 0.25 * win(38.6, 39.1, 43.6, 44.6, T); ch.cutSteel.emissiveIntensity = 0.16 + 0.22 * win(21.3, 21.8, 25.0, 25.8, T);
   // ---- arrows beside the tube
-  const dn = win(28.5, 29.0, 30.6, 31.3, T), ua = win(34.4, 34.9, 36.1, 36.7, T); ch.down.userData.m.opacity = dn * 0.95; ch.down.visible = dn > 0.002; ch.down.position.y = 3.55 + h - 0.12 * ((T * 1.1) % 1); ch.upA.userData.m.opacity = ua * 0.95; ch.upA.visible = ua > 0.002; ch.upA.rotation.x = 0; ch.upA.scale.y = -1; ch.upA.position.y = 3.05 + 0.12 * ((T * 1.1) % 1);
+  const dn = win(28.5, 29.0, 30.6, 31.3, T), ua = win(34.4, 34.9, 36.1, 36.7, T); ch.down.userData.m.opacity = dn * 0.95; ch.down.visible = dn > 0.002; ch.down.position.y = 3.55 + h - 0.12 * (0.5 - 0.5 * Math.cos(T * 6)); ch.upA.userData.m.opacity = ua * 0.95; ch.upA.visible = ua > 0.002; ch.upA.rotation.x = 0; ch.upA.scale.y = -1; ch.upA.position.y = 3.05 + 0.12 * (0.5 - 0.5 * Math.cos(T * 6));
 
   updateCaptions(T); labels.update(T, camera); fadeEl.style.opacity = smooth(TL.duration - 0.35, TL.duration - 0.02, T);   // no fade-in: the first frame is the thumbnail
 }
