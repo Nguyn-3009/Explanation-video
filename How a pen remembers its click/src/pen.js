@@ -7,8 +7,10 @@ import { V3, v } from './studio.js';
 import { add, cyl, lathe } from './geo.js';
 const rad = Math.PI / 180, P = (o) => new THREE.MeshPhysicalMaterial(o), mod = (a, n) => ((a % n) + n) % n;
 
+// Real size: 1 unit = 2.8 cm, so the pen is 14.3 cm long with the button up and 1.2 cm thick.
 // ---------- the mechanism, as numbers ----------
 export const K = { b: 0.25, s: 0.115 / 45, fin: 14, R: 0.215, top: 0.80 };          // b: bottom of the ridges, s: tooth slope per degree
+export const NOSE = -3.89, TIP = -3.84, JOIN = -1.60, SEAT = -3.65;                  // end of the nose, ink tip when it's in, where the halves meet, bottom of the spring
 K.Yin = K.b + 30 * K.s + 0.20; K.Ylock = K.b + 30 * K.s;                             // spinner height: tip in / tip out
 K.Pin = K.Yin + 22.5 * K.s; K.Plock = K.Ylock + 22.5 * K.s; K.Ppress = K.b + 7.5 * K.s - 0.06;   // button height: up / resting on a stuck spinner / fully pressed
 const ridge = (f) => { f = mod(f, 90); return f < 15 || f > 72 ? 1e3 : f < 60 ? K.b + K.s * (f - 15) : K.b + K.s * (f - 60); };
@@ -40,29 +42,29 @@ function clearShell(geo, U) {
     vertexShader: 'varying vec3 vN,vV; varying float y; void main(){ y=position.y; vec4 m=modelViewMatrix*vec4(position,1.); vV=-m.xyz; vN=normalMatrix*normal; gl_Position=projectionMatrix*m; }',
     fragmentShader: `varying vec3 vN,vV; varying float y; uniform float uO,uCut; void main(){ if(y>uCut) discard; vec3 n=normalize(vN),e=normalize(vV); if(dot(n,e)<0.) n=-n; float f=1.-dot(n,e);
       float a=exp(-pow((n.x+.58)/.055,2.))*.20+exp(-pow((n.x-.70)/.035,2.))*.16; vec3 c=vec3(.30,.62,.95)*(pow(f,3.2)*.62+.012)+vec3(.8,.92,1.)*a;
-      c+=vec3(.45,1.,1.6)*exp(-(uCut-y)*55.)*step(uCut,.85)*1.2; gl_FragColor=vec4(c*uO,1.); }` })); m.renderOrder = 30; m.frustumCulled = false; return m;
+      c+=vec3(.45,1.,1.6)*exp(-(uCut-y)*30.)*step(uCut,.85)*1.2; gl_FragColor=vec4(c*uO,1.); }` })); m.renderOrder = 30; m.frustumCulled = false; return m;
 }
 const cutAt = (m, U, id) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vYy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYy=(vec4(position,1.)).y+uShift;').replace('void main() {', 'uniform float uShift;\nvoid main() {');
-  s.uniforms.uShift = { value: 0 }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vYy; uniform float uCut;').replace('#include <clipping_planes_fragment>', 'if(vYy<uCut) discard;').replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.45,1.,1.6)*exp(-(vYy-uCut)*60.)*1.3*step(-1.1,uCut);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => id; return m; };
+  s.uniforms.uShift = { value: 0 }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vYy; uniform float uCut;').replace('#include <clipping_planes_fragment>', 'if(vYy<uCut) discard;').replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.45,1.,1.6)*exp(-(vYy-uCut)*32.)*1.3*step(-3.93,uCut);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => id; return m; };
 
 export function buildPen(M) {
   const root = new THREE.Group(), G = {}; for (const n of ['ink', 'spring', 'spinner', 'button', 'upper', 'lower']) root.add(G[n] = new THREE.Group());
-  const U = { uCut: { value: -2 }, uO: { value: 1 } };                                // uCut: below it the shell is clear, above it solid
+  const U = { uCut: { value: -9 }, uO: { value: 1 } };                                // uCut: below it the shell is clear, above it solid
 
   // ---- shell, solid version: one white pen, dark grip, chrome trim
   const white = cutAt(P({ color: 0xdfe5ea, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.18, side: THREE.DoubleSide }), U, 'pen-w'), grip = cutAt(P({ color: 0x1b222b, roughness: 0.62, clearcoat: 0.12 }), U, 'pen-g'), chrome = cutAt(P({ color: 0xd9dee4, metalness: 1, roughness: 0.17, side: THREE.DoubleSide }), U, 'pen-c');
-  const R = K.R, up = [[R, -0.085], [R, 0.74], [R - 0.004, 0.755]], nose = [[0.045, -1.04], [0.058, -1.045], [0.066, -1.035], [0.115, -0.89], [0.148, -0.79]];
+  const R = K.R, up = [[R, JOIN + 0.015], [R, 0.74], [R - 0.004, 0.755]], nose = [[0.045, NOSE], [0.058, NOSE - 0.005], [0.066, NOSE + 0.005], [0.112, NOSE + 0.20], [0.150, NOSE + 0.42]];
   add(G.upper, lathe(up, 96), white); add(G.upper, lathe([[R - 0.004, 0.755], [R + 0.004, 0.76], [R + 0.004, 0.785], [R - 0.012, K.top], [0.14, K.top + 0.004], [0.128, K.top - 0.004], [0.128, 0.76]], 96), chrome);
-  const gr = [[0.150, -0.785], [0.156, -0.78]]; for (let i = 0; i <= 90; i++) { const y = -0.775 + 0.47 * i / 90, r = 0.158 + (R - 0.158) * Math.sin(Math.min(1, (y + 0.775) / 0.42) * Math.PI / 2); gr.push([r + 0.0035 * Math.max(0, Math.sin(i * 2 * Math.PI / 7.5)) * (i > 6 && i < 84 ? 1 : 0), y]); }
-  add(G.lower, lathe(nose, 96), chrome); add(G.lower, lathe(gr, 96), grip); add(G.lower, lathe([[R, -0.302], [R, -0.115]], 96), white); add(G.lower, lathe([[R - 0.01, -0.118], [R + 0.006, -0.112], [R + 0.006, -0.09], [R - 0.01, -0.084]], 96), chrome);
+  const g0 = NOSE + 0.42, gl = 1.25, taper = (y) => 0.153 + (R - 0.153) * Math.sin(Math.min(1, (y - g0) / 1.1) * Math.PI / 2), gr = [[0.150, g0 + 0.003], [0.156, g0 + 0.01]]; for (let i = 0; i <= 260; i++) { const y = g0 + 0.015 + (gl - 0.015) * i / 260; gr.push([taper(y) + 0.0035 * Math.max(0, Math.sin(i * 2 * Math.PI / 8)) * (i > 10 && i < 250 ? 1 : 0), y]); }
+  add(G.lower, lathe(nose, 96), chrome); add(G.lower, lathe(gr, 96), grip); add(G.lower, lathe([[R, g0 + gl], [R, JOIN - 0.015]], 96), white); add(G.lower, lathe([[R - 0.01, JOIN - 0.026], [R + 0.006, JOIN - 0.02], [R + 0.006, JOIN + 0.01], [R - 0.01, JOIN + 0.016]], 96), chrome);
   const clip = new THREE.Group(); clip.rotation.y = Math.PI * 0.86; G.upper.add(clip); {   // round the back, so it never hides the mechanism
-    const s = new THREE.Shape(); s.moveTo(0, 0.79); s.lineTo(0.075, 0.79); s.quadraticCurveTo(0.105, 0.79, 0.102, 0.75); s.lineTo(0.052, 0.10); s.quadraticCurveTo(0.045, 0.06, 0.022, 0.085); s.lineTo(0.036, 0.13); s.lineTo(0.078, 0.735); s.quadraticCurveTo(0.08, 0.755, 0.06, 0.755); s.lineTo(0, 0.755); s.closePath();
+    const s = new THREE.Shape(); s.moveTo(0, 0.79); s.lineTo(0.075, 0.79); s.quadraticCurveTo(0.105, 0.79, 0.102, 0.75); s.lineTo(0.052, -0.66); s.quadraticCurveTo(0.045, -0.72, 0.022, -0.68); s.lineTo(0.036, -0.62); s.lineTo(0.078, 0.735); s.quadraticCurveTo(0.08, 0.755, 0.06, 0.755); s.lineTo(0, 0.755); s.closePath();
     add(clip, toCreasedNormals(new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }), 0.6).translate(R - 0.01, 0, -0.035), chrome); }
   const solids = [...G.upper.children, ...G.lower.children];
   // ---- shell, clear version
-  const cu = clearShell(lathe([[R, -0.085], [R, 0.755], [R + 0.004, 0.775], [R - 0.012, K.top], [0.14, K.top + 0.004], [0.128, K.top - 0.004]], 96), U), cl = clearShell(lathe([...nose, ...Array.from({ length: 31 }, (_, i) => { const y = -0.785 + 0.48 * i / 30; return [0.152 + (R - 0.152) * Math.sin(Math.min(1, (y + 0.785) / 0.43) * Math.PI / 2), y]; }), [R, -0.30], [R, -0.09]], 96), U);
+  const cu = clearShell(lathe([[R, JOIN + 0.015], [R, 0.755], [R + 0.004, 0.775], [R - 0.012, K.top], [0.14, K.top + 0.004], [0.128, K.top - 0.004]], 96), U), cl = clearShell(lathe([...nose, ...Array.from({ length: 41 }, (_, i) => { const y = g0 + gl * i / 40; return [taper(y), y]; }), [R, JOIN]], 96), U);
   const rimM = glowLine(0x7cc6ff, 0.55), rim = (g, r, y) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0028, 8, 96).rotateX(Math.PI / 2), rimM); m.position.y = y; m.renderOrder = 31; g.add(m); return m; };
-  G.upper.add(cu); G.lower.add(cl); const rims = [rim(G.upper, R, -0.085), rim(G.upper, R, 0.765), rim(G.upper, 0.128, K.top), rim(G.lower, R, -0.095), rim(G.lower, 0.05, -1.04), rim(G.lower, 0.150, -0.785)];
+  G.upper.add(cu); G.lower.add(cl); const rims = [rim(G.upper, R, JOIN + 0.015), rim(G.upper, R, 0.765), rim(G.upper, 0.128, K.top), rim(G.lower, R, JOIN), rim(G.lower, 0.05, NOSE), rim(G.lower, 0.150, g0)];
 
   // ---- ridges on the inside of the tube, and the gaps between them
   const ridgeM = P({ color: 0x5fb2ee, roughness: 0.2, clearcoat: 0.6, transparent: true, opacity: 0.34, emissive: 0x2f8fe0, emissiveIntensity: 0.12, depthWrite: false }), edgeM = glowLine(0x79ccff, 0.8), hitM = glowLine(0xfff0c8, 1.8), gapM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { o: { value: 0 } }, vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `uniform float o; varying vec3 p; void main(){ float h=(p.y-${K.b.toFixed(3)})/.5; gl_FragColor=vec4(vec3(1.,.56,.10)*o*.42*smoothstep(-.05,.12,h)*(1.-smoothstep(.75,1.,h)),1.); }` });
@@ -85,7 +87,7 @@ export function buildPen(M) {
     add(G.button, lathe([[0.131, 0.195], [0.118, 0.205], [0.118, 0.585], [0.112, 0.612], [0.095, 0.628], [0.06, 0.637], [0, 0.640]], 72), blue); }
 
   // ---- ink tube: tip at its own origin
-  const inkM = P({ color: 0x0a2cc4, roughness: 0.55, envMapIntensity: 0.35, specularIntensity: 0.4, emissive: 0x0a35e0, emissiveIntensity: 0.55 }), tubeM = P({ color: 0xbfe0f5, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false, clearcoat: 1 }), Lr = K.Yin - 0.16 + 0.99, col = 0.77;
+  const inkM = P({ color: 0x0a2cc4, roughness: 0.55, envMapIntensity: 0.35, specularIntensity: 0.4, emissive: 0x0a35e0, emissiveIntensity: 0.55 }), tubeM = P({ color: 0xbfe0f5, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false, clearcoat: 1 }), Lr = K.Yin - 0.16 - TIP, col = 0.77;
   add(G.ink, lathe([[0, 0], [0.008, 0.001], [0.012, 0.008]], 24), M.chrome); add(G.ink, lathe([[0.010, 0.006], [0.030, 0.062], [0.032, 0.17], [0.036, 0.176], [0.046, 0.215], [0.058, 0.225], [0.058, 0.262], [0.05, 0.27]], 48), M.brass);
   add(G.ink, cyl(0.050, Lr - 0.27, 40), inkM, 0, (Lr + 0.27) / 2, 0); const tb = add(G.ink, lathe([[0.058, 0.262], [0.058, col], [0.07, col + 0.005], [0.07, Lr - 0.03], [0.064, Lr]], 48), tubeM); tb.renderOrder = 5; tb.castShadow = false;
   add(G.ink, lathe([[0.058, col - 0.012], [0.112, col - 0.012], [0.118, col - 0.004], [0.118, col + 0.016], [0.11, col + 0.024], [0.07, col + 0.03]], 48), M.chrome); add(G.ink, cyl(0.066, 0.05, 40), M.chrome, 0, Lr - 0.03, 0);
@@ -99,6 +101,6 @@ export function buildPen(M) {
       for (let j = 0; j <= Q; j++) { const b2 = j / Q * 2 * Math.PI, c = Math.cos(b2), s = Math.sin(b2), k = (i * (Q + 1) + j) * 3; for (const [d, e] of [['x', 0], ['y', 1], ['z', 2]]) { const q = n[d] * c + bn[d] * s; sn[k + e] = q; sp[k + e] = (e === 0 ? r * Math.cos(a) : e === 2 ? r * Math.sin(a) : y) + q * w; } } }
     sg.attributes.position.needsUpdate = sg.attributes.normal.needsUpdate = true; };
 
-  return { root, G, U, col, seat: -0.80, setSpring, turn, gold, blue, steel, hitM, rM, eM, gM, slantS, slantB,
-    shell(cut) { U.uCut.value = cut; for (const m of solids) m.visible = cut < 0.86; const c = cut > -1.1; cu.visible = cl.visible = c; ridges.visible = c; for (const r of rims) r.visible = c; rimM.opacity = c ? 0.9 : 0; } };
+  return { root, G, U, col, seat: SEAT, setSpring, turn, gold, blue, steel, hitM, rM, eM, gM, slantS, slantB,
+    shell(cut) { U.uCut.value = cut; for (const m of solids) m.visible = cut < 0.86; const c = cut > -3.93; cu.visible = cl.visible = c; ridges.visible = c; for (const r of rims) r.visible = c; rimM.opacity = c ? 0.9 : 0; } };
 }
