@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Office chair puzzle</title>
+<meta name="claude:search" content="A 3D puzzle about what holds up an office chair. Drag the plug, tube, little door and gas into the chair's column, drop the seat on top, then sit down and hold the lever to see the gas move. Short video clips help when stuck. Dark studio look with an orange chair and glowing blue gas; an assembly game, explainer or how-it-works toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(montserrat-800.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(inter-600.woff2) format('woff2')}
+:root{color-scheme:dark;--ink:#f3f7fc;--soft:#c3d0de;--gold:#ffc83d;--night:#0d141c;--panel:#1c2a39}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;overflow:hidden}
+canvas{display:block;touch-action:none;outline:0}
+header{position:absolute;inset:0 0 auto;padding:18px 20px 44px;text-align:center;pointer-events:none;background:linear-gradient(#0d141ce8,#0d141ca8 62%,#0d141c00)}
+h1{margin:0 auto;max-width:18em;font:800 clamp(24px,6.4vw,36px)/1.08 Montserrat,system-ui,sans-serif;text-wrap:balance}
+header p{margin:8px auto 0;max-width:34em;font-size:17px;color:var(--soft);text-wrap:balance}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;min-height:44px;padding:0 14px;border:0;background:none;color:var(--ink);font:600 16px/1 Inter,system-ui,sans-serif;text-shadow:0 1px 8px #000,0 0 2px #000;cursor:pointer;transition:opacity .15s}
+footer{position:absolute;inset:auto 0 0;padding:34px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;background:linear-gradient(#0d141c00,#0d141cd9 45%);pointer-events:none}
+footer>*{pointer-events:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:520px}
+button.b{min-height:52px;padding:0 20px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font:600 17px/1.1 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+button.b:hover{background:#26384b}
+button.main,button.main:hover{background:var(--gold);color:#1a1200}
+button.b.quiet{min-height:44px;font-size:15px;padding:0 12px}
+#sit,#lever{flex:1 1 150px;min-height:60px}
+#lever{touch-action:none;-webkit-touch-callout:none}
+#lever.on{background:#ff8a2a;color:#1a0c00;transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px}
+#bar[data-mode=build] .play,#bar[data-mode=play] .build{display:none}
+#count{margin:0;color:var(--soft);font-size:15px;white-space:nowrap;align-self:center}
+#goals{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin:0;padding:0;list-style:none;font-size:15px;color:var(--soft)}
+#goals li::before{content:'';display:inline-block;width:11px;height:11px;margin-right:7px;border:2px solid currentColor;border-radius:50%}
+#goals .ok{color:var(--gold)}#goals .ok::before{background:var(--gold)}
+#film{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:#05090e}
+#film>div{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;height:min(100%,860px);width:min(100%,430px);justify-items:center}
+#film h2{margin:0;font:600 18px/1.3 Inter,system-ui,sans-serif}
+video{width:100%;height:100%;object-fit:contain;border-radius:10px;background:#000}
+#film-no{margin:0;text-align:center;color:var(--soft)}
+#load{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:10px;padding:24px;text-align:center;background:var(--night)}
+#load b{font:800 clamp(26px,7vw,38px)/1.1 Montserrat,system-ui,sans-serif}
+#load span{color:var(--soft)}
+@media(max-height:560px){header{padding:10px 16px 24px}h1{font-size:22px}header p{font-size:15px;margin-top:4px}footer{gap:8px;padding-top:12px}#sit,#lever{min-height:48px}#goals{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <header aria-live="polite"><h1 id="head">Put the chair back together</h1><p id="text">Drag a part into the column. Which one goes in first?</p></header>
+  <div id="tags"></div>
+  <footer id="bar" data-mode="build">
+    <ul id="goals" class="play"><li id="goal-sit">Sit down</li><li id="goal-sink">Sink</li><li id="goal-rise">Rise again</li></ul>
+    <div class="row play"><button class="b" id="sit" type="button">Sit down</button><button class="b main" id="lever" type="button">Hold the lever</button></div>
+    <div class="row" id="done" hidden><button class="b" id="full" type="button">Watch the full video</button><button class="b" id="again" type="button">Build again</button></div>
+    <div class="row"><p id="count" class="build">0 of 5 in</p><button class="b quiet" id="stuck" type="button">Stuck? Watch a clip</button><button class="b quiet" id="mute" type="button" aria-pressed="true">Sound on</button></div>
+  </footer>
+  <div id="film" role="dialog" aria-modal="true" aria-labelledby="film-name" hidden><div><h2 id="film-name"></h2><video id="video" playsinline controls></video><p id="film-no" hidden>The clip didn’t load. Close it and try again.</p><button class="b main" id="close" type="button">Back to the chair</button></div></div>
+  <div id="load"><b>What holds up your office chair?</b><span id="load-text">Getting the parts ready…</span></div>
+</main>
+<script>addEventListener('error',e=>{const t=document.getElementById('load-text');if(t)t.textContent=/webgl|context/i.test(e.message||'')?'This browser can’t show 3D. Try the latest Chrome or Safari.':'Something went wrong while loading. Please reload the page.'},true)</script>
+<script type="module" src="puzzle.js"></script>
+</body>
+</html>

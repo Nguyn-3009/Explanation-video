@@ -1,0 +1,20 @@
+// The see-through person from the video, loaded ready-made (see bake_person.mjs).
+import * as THREE from 'three';
+import D from './person-data.js';
+import { HIP, ANK, TH, WR, knee } from '../../src/person.js';
+const raw = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+const geo = (d) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(raw(d.p, Int16Array), (x) => x * d.k), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(raw(d.n, Int8Array), (x) => x / 127), 3)); g.setIndex(new THREE.BufferAttribute(raw(d.i, Uint16Array), 1)); return g; };
+export function buildPersonLite() {
+  const root = new THREE.Group(), body = new THREE.Group(), legs = new THREE.Group(), grip = new THREE.Group(), solo = new THREE.Group(); root.add(body, legs, solo); body.add(grip); grip.position.copy(WR);
+  const uO = { value: 0 }, uF = { value: 1 }, glass = new THREE.ShaderMaterial({ uniforms: { uO }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vN,vV; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vV=-m.xyz; vN=normalMatrix*normal; gl_Position=projectionMatrix*m; }', fragmentShader: 'varying vec3 vN,vV; uniform float uO; void main(){ vec3 n=normalize(vN),e=normalize(vV); float f=1.-abs(dot(n,e)); gl_FragColor=vec4(vec3(.30,.62,1.)*(pow(f,2.2)*.62+.045)*uO,1.); }' });
+  const holo = (g, par) => { const m = new THREE.Mesh(g, glass); m.renderOrder = 28; m.frustumCulled = false; par.add(m); return m; };
+  holo(geo(D.sweater), body); const pg = geo(D.pants); holo(pg, legs); for (const k in D) if (k.startsWith('shoe')) holo(geo(D[k]), legs); holo(geo(D.rest), body); const gg = geo(D.grip); holo(gg, grip);
+  const skin = () => new THREE.MeshPhysicalMaterial({ color: 0xdcae96, roughness: 0.5, emissive: 0x3a1c14, emissiveIntensity: 0.6 }), fm = skin(); fm.transparent = true;
+  fm.onBeforeCompile = (s) => { s.uniforms.uF = uF; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWy=position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy; uniform float uF;').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\ndiffuseColor.a*=uF*(1.-smoothstep(-.62,-.02,vWy));'); };
+  const f = new THREE.Mesh(gg, fm); f.renderOrder = 29; f.frustumCulled = false; grip.add(f); const s = new THREE.Mesh(geo(D.solo), skin()); s.castShadow = true; s.frustumCulled = false; solo.add(s);
+  const rest = pg.attributes.position.array.slice(), rn = pg.attributes.normal.array.slice(), W = Float32Array.from(raw(D.W, Uint8Array), (x) => x / 255), K0 = knee(HIP.y, HIP.z), a0 = Math.atan2(ANK.y - K0[0], ANK.z - K0[1]); let last = 99;
+  const pose = (lift, fwd = 0) => { body.position.set(0, lift, fwd); const id = lift * 7919 + fwd; if (Math.abs(id - last) < 1e-5) return; last = id; const hy = HIP.y + lift, hz = HIP.z + fwd, [ky, kz, b] = knee(hy, hz), t = b - K0[2], q = Math.atan2(ANK.y - ky, ANK.z - kz) - a0, ct = Math.cos(t), st = Math.sin(t), cs = Math.cos(q), sn = Math.sin(q), p = pg.attributes.position.array, n = pg.attributes.normal.array;
+    for (let i = 0; i < rest.length; i += 3) { const y = rest[i + 1], z = rest[i + 2], A = W[i], B = W[i + 1], C = W[i + 2], y1 = y - HIP.y, z1 = z - HIP.z, y2 = y - ANK.y, z2 = z - ANK.z, ny = rn[i + 1], nz = rn[i + 2]; p[i + 1] = A * (y + lift) + B * (hy + y1 * ct + z1 * st) + C * (ANK.y + y2 * cs + z2 * sn); p[i + 2] = A * (z + fwd) + B * (hz + z1 * ct - y1 * st) + C * (ANK.z + z2 * cs - y2 * sn); n[i + 1] = A * ny + B * (ny * ct + nz * st) + C * (ny * cs + nz * sn); n[i + 2] = A * nz + B * (nz * ct - ny * st) + C * (nz * cs - ny * sn); } pg.attributes.position.needsUpdate = pg.attributes.normal.needsUpdate = true; };
+  const show = (o) => { body.visible = legs.visible = o > 0.003; uO.value = 0.9 * o; uF.value = o; };
+  return { root, grip, solo, pose, show };
+}

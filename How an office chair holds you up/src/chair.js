@@ -42,7 +42,7 @@ function loft(path, sizes, up = v(0, 1, 0), rad = 0.35, m = 40) {
 function fabricTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), r = rng(4); x.fillStyle = '#808080'; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 64; i++) for (let j = 0; j < 64; j++) { const o = (i + j) % 2, k = 150 + r() * 80 | 0; x.fillStyle = `rgb(${k},${k},${k})`; if (o) x.fillRect(i * 8 + 0.5, j * 8 + 1.5, 7, 5); else x.fillRect(i * 8 + 1.5, j * 8 + 0.5, 5, 7); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.1, 1.1); t.anisotropy = 8; return t; }
 
 export function buildChair(M) {
-  const root = new THREE.Group(), base = new THREE.Group(), up = new THREE.Group(); root.add(base, up); const uW = { value: 0 }, uL = { value: 0 }, uS = { value: 0 }, sections = [];
+  const root = new THREE.Group(), base = new THREE.Group(), up = new THREE.Group(); root.add(base, up); const core = new THREE.Group(), tube = new THREE.Group(), seatAll = new THREE.Group(); base.add(core); up.add(tube, seatAll); /* plug and rod, tube, everything that sits on top of the tube */ const uW = { value: 0 }, uL = { value: 0 }, uS = { value: 0 }, sections = [];
   const alu = (U, id, o = {}) => wedge(P({ color: 0xc9d0d8, metalness: 1, roughness: 0.24, ...o }), U, id), black = (U, id) => wedge(P({ color: 0x14181e, roughness: 0.42, metalness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.3 }), U, id);
   // a turned part that can be opened, with bright cut faces
   const part = (g, prof, mat, cut) => { const m = add(g, turned(prof), mat); m.customDepthMaterial = wedge(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), uW, 'dep'); const sh = new THREE.ShapeGeometry(shapeOf(prof)); for (const s of [-1, 1]) { const f = new THREE.Mesh(sh, cut); f.userData.s = s; f.receiveShadow = true; g.add(f); sections.push(f); } return m; };
@@ -55,40 +55,40 @@ export function buildChair(M) {
   part(base, [[0.29, 0.62], [0.40, 0.62], [0.46, 0.70], [0.46, 1.05], [0.40, 1.26], [0.36, 1.34], [0.29, 1.34]], alu(uW, 'w'), cutDark);
   part(base, [[0, 0.68], [0.285, 0.68], [0.285, 3.0], [0.245, 3.0], [0.245, 0.80], [0, 0.80]], wedge(P({ color: 0x2a323c, metalness: 0.75, roughness: 0.36, clearcoat: 0.4 }), uW, 'w'), cutDark);
   part(base, [[0.207, 2.86], [0.243, 2.86], [0.243, 3.0], [0.30, 3.0], [0.30, 3.05], [0.285, 3.07], [0.207, 3.07]], black(uW, 'w'), cutRub);
-  const legM = alu(uL, 'w', { roughness: 0.2 }), whl = P({ color: 0x0f1216, roughness: 0.45, clearcoat: 0.4 }), hood = P({ color: 0x1c222a, roughness: 0.35, clearcoat: 0.6 });
+  const castors = [], legM = alu(uL, 'w', { roughness: 0.2 }), whl = P({ color: 0x0f1216, roughness: 0.45, clearcoat: 0.4 }), hood = P({ color: 0x1c222a, roughness: 0.35, clearcoat: 0.6 });
   for (let i = 0; i < 5; i++) { const a = K.wc + Math.PI + i * 2 * Math.PI / 5, dir = v(Math.sin(a), 0, Math.cos(a)), pts = []; for (let k = 0; k <= 40; k++) { const u = k / 40, r = lerp(0.30, 3.12, u); pts.push(v(dir.x * r, 0.98 - 0.10 * u - 0.22 * u * u, dir.z * r)); } const m = add(base, loft(pts, (u) => { const t = u > 0.93 ? Math.sqrt(1 - ((u - 0.93) / 0.07) ** 2 * 0.75) : 1; return [lerp(0.50, 0.30, Math.pow(u, 0.7)) * t, lerp(0.46, 0.22, Math.pow(u, 0.8)) * t]; }, v(0, 1, 0), 0.62), legM);
-    const c = new THREE.Group(); c.position.set(dir.x * 2.93, 0, dir.z * 2.93); c.rotation.y = a + 0.9 + i * 1.7; base.add(c); add(c, cyl(0.055, 0.3, 20), M.chrome, 0, 0.58, 0);
+    const c = new THREE.Group(); c.position.set(dir.x * 2.93, 0, dir.z * 2.93); c.rotation.y = a + 0.9 + i * 1.7; base.add(c); castors.push(c); add(c, cyl(0.055, 0.3, 20), M.chrome, 0, 0.58, 0);
     for (const s of [-1, 1]) { const w = add(c, new THREE.TorusGeometry(0.20, 0.07, 18, 44).scale(1, 1, 1.0), whl, s * 0.135, 0.27, -0.12); w.rotation.y = Math.PI / 2; const d = add(c, cyl(0.2, 0.10, 40), hood, s * 0.135, 0.27, -0.12); d.rotation.z = Math.PI / 2; } const hd = add(c, new THREE.CylinderGeometry(0.29, 0.29, 0.12, 40, 1, false, 0, Math.PI), hood, 0, 0.27, -0.12); hd.rotation.set(0, 0, Math.PI / 2); add(c, box(0.13, 0.2, 0.2, 0.04), hood, 0, 0.46, -0.06); }
   // rod and plug: never cut, they are the still point of the story
   const red = P({ color: 0xe0242c, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, emissive: 0xff1e22, emissiveIntensity: 0.10 }), rub = P({ color: 0x0c0e11, roughness: 0.6 });
-  add(base, cyl(0.036, K.plug - 0.78, 40), M.chrome, 0, (K.plug + 0.78) / 2, 0); add(base, turned([[0, 0.80], [0.10, 0.80], [0.10, 0.85], [0.06, 0.90], [0, 0.90]], 60), M.graphite);
-  add(base, turned([[0, 2.23], [0.128, 2.23], [0.140, 2.242], [0.140, 2.272], [0.126, 2.276], [0.126, 2.324], [0.140, 2.328], [0.140, 2.358], [0.128, 2.37], [0.05, 2.37], [0.045, 2.392], [0, 2.392]]), red); add(base, new THREE.TorusGeometry(0.127, 0.0185, 20, 90).rotateX(Math.PI / 2), rub, 0, K.plug, 0);
+  add(core, cyl(0.036, K.plug - 0.78, 40), M.chrome, 0, (K.plug + 0.78) / 2, 0); add(core, turned([[0, 0.80], [0.10, 0.80], [0.10, 0.85], [0.06, 0.90], [0, 0.90]], 60), M.graphite);
+  add(core, turned([[0, 2.23], [0.128, 2.23], [0.140, 2.242], [0.140, 2.272], [0.126, 2.276], [0.126, 2.324], [0.140, 2.328], [0.140, 2.358], [0.128, 2.37], [0.05, 2.37], [0.045, 2.392], [0, 2.392]]), red); add(core, new THREE.TorusGeometry(0.127, 0.0185, 20, 90).rotateX(Math.PI / 2), rub, 0, K.plug, 0);
 
   // ---------- fixed to the seat: the tube with its double wall, and the valve on top ----------
   const c = K.ceil, f = K.floor, tubeM = alu(uW, 'w', { roughness: 0.2, color: 0xd6dde5 });
-  part(up, rect(0.186, 0.203, f - 0.10, c + 0.13, 0.002), tubeM, cutSteel);                                           // outer wall
-  part(up, rect(K.bore, 0.158, f + 0.07, c + 0.0, 0.001), alu(uW, 'w', { color: 0x39434f, roughness: 0.42, metalness: 0.8 }), cutSteel);                                           // inner wall: leaves a gap at the bottom for the gas
-  part(up, [[0.038, f - 0.12], [0.19, f - 0.12], [0.203, f - 0.107], [0.203, f - 0.10], [0.186, f - 0.10], [0.186, f], [0.038, f]], tubeM, cutSteel);
-  part(up, [[0.050, c + 0.004], [0.158, c + 0.0], [0.158, c + 0.055], [0.050, c + 0.055]], tubeM, cutSteel);                 // ledge the little door closes against
-  part(up, [[0.021, c + 0.125], [0.203, c + 0.125], [0.203, c + 0.30], [0.17, c + 0.36], [0.07, c + 0.36], [0.07, c + 0.40], [0.021, c + 0.40]], tubeM, cutSteel);
+  part(tube, rect(0.186, 0.203, f - 0.10, c + 0.13, 0.002), tubeM, cutSteel);                                           // outer wall
+  part(tube, rect(K.bore, 0.158, f + 0.07, c + 0.0, 0.001), alu(uW, 'w', { color: 0x39434f, roughness: 0.42, metalness: 0.8 }), cutSteel);                                           // inner wall: leaves a gap at the bottom for the gas
+  part(tube, [[0.038, f - 0.12], [0.19, f - 0.12], [0.203, f - 0.107], [0.203, f - 0.10], [0.186, f - 0.10], [0.186, f], [0.038, f]], tubeM, cutSteel);
+  part(tube, [[0.050, c + 0.004], [0.158, c + 0.0], [0.158, c + 0.055], [0.050, c + 0.055]], tubeM, cutSteel);                 // ledge the little door closes against
+  part(tube, [[0.021, c + 0.125], [0.203, c + 0.125], [0.203, c + 0.30], [0.17, c + 0.36], [0.07, c + 0.36], [0.07, c + 0.40], [0.021, c + 0.40]], tubeM, cutSteel);
   const brass = P({ color: 0xf6b63c, metalness: 1, roughness: 0.24, emissive: 0xffa21a, emissiveIntensity: 0.10 }), door = new THREE.Group(); up.add(door);
   add(door, turned([[0, c - 0.052], [0.062, c - 0.052], [0.078, c - 0.040], [0.078, c - 0.018], [0, c - 0.018]], 80), brass); add(door, new THREE.TorusGeometry(0.063, 0.011, 16, 70).rotateX(Math.PI / 2), rub, 0, c - 0.011, 0); add(door, cyl(0.0195, 0.52, 32), brass, 0, c + 0.225, 0); add(door, turned([[0, c + 0.47], [0.034, c + 0.47], [0.034, c + 0.497], [0.026, c + 0.505], [0, c + 0.505]], 40), brass);
 
   // ---------- box under the seat, and the lever ----------
-  const house = new THREE.Group(); up.add(house); const hM = black(uW, 'w'); add(house, box(1.7, 0.50, 1.9, 0.10, 4).translate(0, 4.36, -0.1), hM).customDepthMaterial = wedge(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), uW, 'dep');
-  const lev = new THREE.Group(); lev.position.set(K.pivot, K.ly + 0.05, 0); up.add(lev); const L = (x) => x - K.pivot;
+  const house = new THREE.Group(); seatAll.add(house); const hM = black(uW, 'w'); add(house, box(1.7, 0.50, 1.9, 0.10, 4).translate(0, 4.36, -0.1), hM).customDepthMaterial = wedge(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), uW, 'dep');
+  const lev = new THREE.Group(); lev.position.set(K.pivot, K.ly + 0.05, 0); seatAll.add(lev); const L = (x) => x - K.pivot;
   add(lev, cyl(0.042, 2.2, 24).rotateZ(Math.PI / 2), M.chrome, L(-1.62), 0, 0); add(lev, box(0.72, 0.075, 0.11, 0.02), M.chrome, L(-0.24), 0.0, 0); add(lev, cyl(0.05, 0.4, 24).rotateX(Math.PI / 2), M.chrome, 0, 0, 0);
   const paddle = add(lev, loft([-2.52, -2.6, -2.7, -2.82, -2.95, -3.08, -3.16].map((x) => v(L(x), 0.0, 0)), (u) => [lerp(0.16, 0.46, ss(0, 0.45, u)) * (u > 0.9 ? 0.86 : 1), lerp(0.12, 0.085, u)], v(0, 1, 0), 0.5), P({ color: 0x232a33, roughness: 0.4, clearcoat: 0.6 }));
 
   // ---------- seat and back ----------
   const tex = fabricTex(), FB = () => P({ color: 0xe0641f, roughness: 0.86, bumpMap: tex, bumpScale: 1.4, sheen: 0.6, sheenRoughness: 0.5, sheenColor: 0xffb070 }), TR = () => P({ color: 0x8d3a10, roughness: 0.7 }), SL = () => P({ color: 0x171c23, roughness: 0.45, clearcoat: 0.3 }), fab = FB(), trim = TR(), shell = SL(), fabS = wedge(FB(), uS, 'w'), trimS = wedge(TR(), uS, 'w'), shellS = wedge(SL(), uS, 'w');   // the seat can open too, so the camera can get close
   const seatShape = (q) => { const z = q[2] / 2.35, x = q[0] / 2.45; q[1] += -0.30 * ss(0.55, 1.05, z) + 0.10 * ss(0.4, 1, -z) + 0.10 * x * x * (1 - ss(0.6, 1, z)) - 0.06 * Math.exp(-(x * x + (z + 0.3) ** 2) * 3); };
-  const seatG = new THREE.Group(); seatG.position.set(0, 5.18, 0); const fw = (g) => g.translate(0, 0, 0.15); up.add(seatG); add(seatG, fw(cushion(2.45, 2.35, 0.55, { shape: seatShape })), fabS); add(seatG, fw(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outlinePts(2.452, 2.352, 4, -0.36, seatShape), true), 300, 0.03, 8, true)), trimS);
+  const seatG = new THREE.Group(); seatG.position.set(0, 5.18, 0); const fw = (g) => g.translate(0, 0, 0.15); seatAll.add(seatG); add(seatG, fw(cushion(2.45, 2.35, 0.55, { shape: seatShape })), fabS); add(seatG, fw(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outlinePts(2.452, 2.352, 4, -0.36, seatShape), true), 300, 0.03, 8, true)), trimS);
   { const g = cushion(2.36, 2.26, 0.2, { r: 0.18, under: 0.02, shape: (q) => { const k = q[1]; q[1] = 0; seatShape(q); q[1] = q[1] - 0.52 + k * 1.2; } }); add(seatG, fw(g), shellS); }
-  const backG = new THREE.Group(); backG.position.set(0, 8.35, -2.45); backG.rotation.x = -0.14; up.add(backG);
+  const backG = new THREE.Group(); backG.position.set(0, 8.35, -2.45); backG.rotation.x = -0.14; seatAll.add(backG);
   const bend = (q) => { const [x, y, z] = q; q[0] = x; q[1] = -z; q[2] = y + 0.055 * x * x + 0.16 * Math.exp(-((z - 1.2) ** 2) / 1.2); };
   add(backG, cushion(2.2, 2.55, 0.42, { r: 0.24, e: 3.6, shape: bend }), fab); add(backG, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outlinePts(2.2, 2.55, 3.6, -0.26, bend), true), 300, 0.028, 8, true), trim); add(backG, cushion(2.1, 2.45, 0.16, { r: 0.12, under: 0.03, e: 3.6, shape: (q) => { q[1] -= 0.40; bend(q); } }), shell);
-  add(up, loft(new THREE.CatmullRomCurve3([v(0, 4.36, -0.8), v(0, 4.36, -2.0), v(0, 4.55, -2.85), v(0, 5.4, -3.12), v(0, 6.6, -3.12), v(0, 7.8, -3.02)]).getPoints(60), (u) => [lerp(0.62, 0.5, u), 0.15], v(0, 0.02, 1), 0.45), shell);
+  add(seatAll, loft(new THREE.CatmullRomCurve3([v(0, 4.36, -0.8), v(0, 4.36, -2.0), v(0, 4.55, -2.85), v(0, 5.4, -3.12), v(0, 6.6, -3.12), v(0, 7.8, -3.02)]).getPoints(60), (u) => [lerp(0.62, 0.5, u), 0.15], v(0, 0.02, 1), 0.45), shell);
 
   // ---------- the gas: soft glow, plus dots that bounce around and stream through the valve ----------
   const U = { uH: { value: new THREE.Vector2() }, uO: { value: 1 }, uPx: { value: 1 } }, cold = 'vec3(.05,.42,1.)', hot = 'vec3(1.,.30,.02)', ramp = `vec3 ramp(float h){ h=clamp(h/.62,0.,1.); return h<.5?mix(${cold},vec3(.62,.60,.42),h*2.):mix(vec3(.62,.60,.42),${hot},h*2.-1.); }`;
@@ -112,5 +112,5 @@ export function buildChair(M) {
   const setLever = (k, open = k) => { door.position.y = -0.072 * open; lev.rotation.z = -0.132 * k; };
   // big soft arrows beside the tube
   const arrow = (col) => { const g = new THREE.ShapeGeometry(shapeOf([[-0.055, 0.30], [0.055, 0.30], [0.055, 0.0], [0.135, 0.0], [0, -0.17], [-0.135, 0.0], [-0.055, 0.0]])), m = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.04), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), o = new THREE.Group(); for (const s of [-1, 1]) { const q = new THREE.Mesh(g, m); q.position.set(s * 0.47 * Math.cos(K.wc), 0, -s * 0.47 * Math.sin(K.wc)); q.rotation.y = K.wc; o.add(q); } o.userData.m = m; o.renderOrder = 25; root.add(o); return o; };
-  return { root, base, up, setOpen, setGas, setLever, lev, door, brass, red, glass, fab, pts, volA, volB, down: arrow(0xeaf4ff), upA: arrow(0xff8a2a), seatG, backG, house, cutSteel };
+  return { root, base, up, setOpen, setGas, setLever, lev, door, brass, red, glass, fab, pts, volA, volB, down: arrow(0xeaf4ff), upA: arrow(0xff8a2a), seatG, backG, house, cutSteel, core, tube, seatAll, castors, gas: { N, D, U, home, lane, cum, pp, pc, pg, span: (h) => { const f = (m, lo, hi) => { m.scale.y = Math.max(0.001, hi - lo); m.position.y = (lo + hi) / 2; }; f(volA, K.plug + K.ph, K.ceil + h); f(volB, K.floor + h, K.plug - K.ph); f(glass, K.floor + h + 0.07, K.ceil + h); } } };
 }
