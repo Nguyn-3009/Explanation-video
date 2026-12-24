@@ -1,0 +1,952 @@
+{
+ "duration": 63.127,
+ "words": [
+  {
+   "word": "Press",
+   "start": 0.0,
+   "end": 0.34
+  },
+  {
+   "word": "a",
+   "start": 0.34,
+   "end": 0.54
+  },
+  {
+   "word": "stapler",
+   "start": 0.54,
+   "end": 0.98
+  },
+  {
+   "word": "and",
+   "start": 0.98,
+   "end": 1.18
+  },
+  {
+   "word": "the",
+   "start": 1.18,
+   "end": 1.3
+  },
+  {
+   "word": "staple",
+   "start": 1.3,
+   "end": 1.62
+  },
+  {
+   "word": "goes",
+   "start": 1.62,
+   "end": 1.96
+  },
+  {
+   "word": "in",
+   "start": 1.96,
+   "end": 2.2
+  },
+  {
+   "word": "straight,",
+   "start": 2.2,
+   "end": 2.56
+  },
+  {
+   "word": "but",
+   "start": 3.02,
+   "end": 3.28
+  },
+  {
+   "word": "on",
+   "start": 3.28,
+   "end": 3.42
+  },
+  {
+   "word": "the",
+   "start": 3.42,
+   "end": 3.54
+  },
+  {
+   "word": "back",
+   "start": 3.54,
+   "end": 3.9
+  },
+  {
+   "word": "it's",
+   "start": 3.9,
+   "end": 4.18
+  },
+  {
+   "word": "folded,",
+   "start": 4.18,
+   "end": 4.56
+  },
+  {
+   "word": "so",
+   "start": 4.94,
+   "end": 5.2
+  },
+  {
+   "word": "what",
+   "start": 5.2,
+   "end": 5.4
+  },
+  {
+   "word": "folded",
+   "start": 5.4,
+   "end": 5.82
+  },
+  {
+   "word": "it?",
+   "start": 5.82,
+   "end": 6.04
+  },
+  {
+   "word": "Let's",
+   "start": 6.54,
+   "end": 6.9
+  },
+  {
+   "word": "look",
+   "start": 6.9,
+   "end": 7.04
+  },
+  {
+   "word": "inside.",
+   "start": 7.04,
+   "end": 7.56
+  },
+  {
+   "word": "The",
+   "start": 8.28,
+   "end": 8.4
+  },
+  {
+   "word": "staples",
+   "start": 8.4,
+   "end": 8.86
+  },
+  {
+   "word": "sit",
+   "start": 8.86,
+   "end": 9.14
+  },
+  {
+   "word": "in",
+   "start": 9.14,
+   "end": 9.28
+  },
+  {
+   "word": "a",
+   "start": 9.28,
+   "end": 9.38
+  },
+  {
+   "word": "row,",
+   "start": 9.38,
+   "end": 9.66
+  },
+  {
+   "word": "lightly",
+   "start": 10.04,
+   "end": 10.44
+  },
+  {
+   "word": "glued",
+   "start": 10.44,
+   "end": 10.8
+  },
+  {
+   "word": "together,",
+   "start": 10.8,
+   "end": 11.2
+  },
+  {
+   "word": "and",
+   "start": 11.74,
+   "end": 11.94
+  },
+  {
+   "word": "a",
+   "start": 11.94,
+   "end": 12.04
+  },
+  {
+   "word": "spring",
+   "start": 12.04,
+   "end": 12.32
+  },
+  {
+   "word": "keeps",
+   "start": 12.32,
+   "end": 12.72
+  },
+  {
+   "word": "pushing",
+   "start": 12.72,
+   "end": 13.08
+  },
+  {
+   "word": "that",
+   "start": 13.08,
+   "end": 13.4
+  },
+  {
+   "word": "row",
+   "start": 13.4,
+   "end": 13.7
+  },
+  {
+   "word": "to",
+   "start": 13.7,
+   "end": 13.88
+  },
+  {
+   "word": "the",
+   "start": 13.88,
+   "end": 13.98
+  },
+  {
+   "word": "front.",
+   "start": 13.98,
+   "end": 14.24
+  },
+  {
+   "word": "Right",
+   "start": 14.84,
+   "end": 15.06
+  },
+  {
+   "word": "above",
+   "start": 15.06,
+   "end": 15.26
+  },
+  {
+   "word": "the",
+   "start": 15.26,
+   "end": 15.52
+  },
+  {
+   "word": "first",
+   "start": 15.52,
+   "end": 15.76
+  },
+  {
+   "word": "staple",
+   "start": 15.76,
+   "end": 16.22
+  },
+  {
+   "word": "is",
+   "start": 16.22,
+   "end": 16.48
+  },
+  {
+   "word": "a",
+   "start": 16.48,
+   "end": 16.6
+  },
+  {
+   "word": "thin",
+   "start": 16.6,
+   "end": 16.94
+  },
+  {
+   "word": "metal",
+   "start": 16.94,
+   "end": 17.3
+  },
+  {
+   "word": "blade.",
+   "start": 17.3,
+   "end": 17.7
+  },
+  {
+   "word": "So",
+   "start": 18.4,
+   "end": 18.56
+  },
+  {
+   "word": "when",
+   "start": 18.56,
+   "end": 18.74
+  },
+  {
+   "word": "you",
+   "start": 18.74,
+   "end": 18.9
+  },
+  {
+   "word": "press,",
+   "start": 18.9,
+   "end": 19.2
+  },
+  {
+   "word": "the",
+   "start": 19.72,
+   "end": 19.82
+  },
+  {
+   "word": "blade",
+   "start": 19.82,
+   "end": 20.1
+  },
+  {
+   "word": "pushes",
+   "start": 20.1,
+   "end": 20.52
+  },
+  {
+   "word": "down",
+   "start": 20.52,
+   "end": 20.9
+  },
+  {
+   "word": "on",
+   "start": 20.9,
+   "end": 21.12
+  },
+  {
+   "word": "just",
+   "start": 21.12,
+   "end": 21.4
+  },
+  {
+   "word": "that",
+   "start": 21.4,
+   "end": 21.68
+  },
+  {
+   "word": "one,",
+   "start": 21.68,
+   "end": 21.92
+  },
+  {
+   "word": "snaps",
+   "start": 22.34,
+   "end": 22.66
+  },
+  {
+   "word": "it",
+   "start": 22.66,
+   "end": 22.9
+  },
+  {
+   "word": "off",
+   "start": 22.9,
+   "end": 23.04
+  },
+  {
+   "word": "the",
+   "start": 23.04,
+   "end": 23.24
+  },
+  {
+   "word": "row,",
+   "start": 23.24,
+   "end": 23.56
+  },
+  {
+   "word": "and",
+   "start": 23.8,
+   "end": 23.9
+  },
+  {
+   "word": "drives",
+   "start": 23.9,
+   "end": 24.24
+  },
+  {
+   "word": "it",
+   "start": 24.24,
+   "end": 24.56
+  },
+  {
+   "word": "through",
+   "start": 24.56,
+   "end": 24.78
+  },
+  {
+   "word": "the",
+   "start": 24.78,
+   "end": 24.94
+  },
+  {
+   "word": "paper.",
+   "start": 24.94,
+   "end": 25.24
+  },
+  {
+   "word": "Now",
+   "start": 25.74,
+   "end": 26.06
+  },
+  {
+   "word": "two",
+   "start": 26.06,
+   "end": 26.34
+  },
+  {
+   "word": "sharp",
+   "start": 26.34,
+   "end": 26.72
+  },
+  {
+   "word": "legs",
+   "start": 26.72,
+   "end": 27.12
+  },
+  {
+   "word": "are",
+   "start": 27.12,
+   "end": 27.3
+  },
+  {
+   "word": "poking",
+   "start": 27.3,
+   "end": 27.58
+  },
+  {
+   "word": "out",
+   "start": 27.58,
+   "end": 27.8
+  },
+  {
+   "word": "the",
+   "start": 27.8,
+   "end": 27.92
+  },
+  {
+   "word": "bottom,",
+   "start": 27.92,
+   "end": 28.28
+  },
+  {
+   "word": "but",
+   "start": 28.76,
+   "end": 28.98
+  },
+  {
+   "word": "right",
+   "start": 28.98,
+   "end": 29.22
+  },
+  {
+   "word": "under",
+   "start": 29.22,
+   "end": 29.46
+  },
+  {
+   "word": "the",
+   "start": 29.46,
+   "end": 29.62
+  },
+  {
+   "word": "paper",
+   "start": 29.62,
+   "end": 29.96
+  },
+  {
+   "word": "is",
+   "start": 29.96,
+   "end": 30.22
+  },
+  {
+   "word": "a",
+   "start": 30.22,
+   "end": 30.36
+  },
+  {
+   "word": "small",
+   "start": 30.36,
+   "end": 30.72
+  },
+  {
+   "word": "metal",
+   "start": 30.72,
+   "end": 31.06
+  },
+  {
+   "word": "plate",
+   "start": 31.06,
+   "end": 31.44
+  },
+  {
+   "word": "with",
+   "start": 31.44,
+   "end": 32.02
+  },
+  {
+   "word": "two",
+   "start": 32.02,
+   "end": 32.28
+  },
+  {
+   "word": "curved",
+   "start": 32.28,
+   "end": 32.7
+  },
+  {
+   "word": "grooves.",
+   "start": 32.7,
+   "end": 33.1
+  },
+  {
+   "word": "The",
+   "start": 33.86,
+   "end": 33.98
+  },
+  {
+   "word": "legs",
+   "start": 33.98,
+   "end": 34.32
+  },
+  {
+   "word": "hit",
+   "start": 34.32,
+   "end": 34.56
+  },
+  {
+   "word": "the",
+   "start": 34.56,
+   "end": 34.72
+  },
+  {
+   "word": "grooves,",
+   "start": 34.72,
+   "end": 35.14
+  },
+  {
+   "word": "and",
+   "start": 35.7,
+   "end": 35.86
+  },
+  {
+   "word": "because",
+   "start": 35.86,
+   "end": 36.1
+  },
+  {
+   "word": "the",
+   "start": 36.1,
+   "end": 36.32
+  },
+  {
+   "word": "grooves",
+   "start": 36.32,
+   "end": 36.68
+  },
+  {
+   "word": "are",
+   "start": 36.68,
+   "end": 36.88
+  },
+  {
+   "word": "curved,",
+   "start": 36.88,
+   "end": 37.3
+  },
+  {
+   "word": "the",
+   "start": 37.6,
+   "end": 37.66
+  },
+  {
+   "word": "legs",
+   "start": 37.66,
+   "end": 38.0
+  },
+  {
+   "word": "get",
+   "start": 38.0,
+   "end": 38.24
+  },
+  {
+   "word": "pushed",
+   "start": 38.24,
+   "end": 38.56
+  },
+  {
+   "word": "inward,",
+   "start": 38.56,
+   "end": 38.98
+  },
+  {
+   "word": "so",
+   "start": 39.44,
+   "end": 39.74
+  },
+  {
+   "word": "they",
+   "start": 39.74,
+   "end": 39.88
+  },
+  {
+   "word": "bend",
+   "start": 39.88,
+   "end": 40.16
+  },
+  {
+   "word": "toward",
+   "start": 40.16,
+   "end": 40.44
+  },
+  {
+   "word": "each",
+   "start": 40.44,
+   "end": 40.78
+  },
+  {
+   "word": "other",
+   "start": 40.78,
+   "end": 41.0
+  },
+  {
+   "word": "and",
+   "start": 41.0,
+   "end": 41.18
+  },
+  {
+   "word": "fold",
+   "start": 41.18,
+   "end": 41.5
+  },
+  {
+   "word": "flat.",
+   "start": 41.5,
+   "end": 41.94
+  },
+  {
+   "word": "Let",
+   "start": 42.52,
+   "end": 42.72
+  },
+  {
+   "word": "go,",
+   "start": 42.72,
+   "end": 43.1
+  },
+  {
+   "word": "and",
+   "start": 43.38,
+   "end": 43.58
+  },
+  {
+   "word": "the",
+   "start": 43.58,
+   "end": 43.68
+  },
+  {
+   "word": "spring",
+   "start": 43.68,
+   "end": 44.0
+  },
+  {
+   "word": "slides",
+   "start": 44.0,
+   "end": 44.34
+  },
+  {
+   "word": "the",
+   "start": 44.34,
+   "end": 44.7
+  },
+  {
+   "word": "next",
+   "start": 44.7,
+   "end": 44.9
+  },
+  {
+   "word": "staple",
+   "start": 44.9,
+   "end": 45.32
+  },
+  {
+   "word": "into",
+   "start": 45.32,
+   "end": 45.52
+  },
+  {
+   "word": "place,",
+   "start": 45.52,
+   "end": 45.94
+  },
+  {
+   "word": "so",
+   "start": 46.34,
+   "end": 46.6
+  },
+  {
+   "word": "the",
+   "start": 46.6,
+   "end": 46.72
+  },
+  {
+   "word": "top",
+   "start": 46.72,
+   "end": 47.02
+  },
+  {
+   "word": "of",
+   "start": 47.02,
+   "end": 47.18
+  },
+  {
+   "word": "the",
+   "start": 47.18,
+   "end": 47.32
+  },
+  {
+   "word": "stapler",
+   "start": 47.32,
+   "end": 47.78
+  },
+  {
+   "word": "only",
+   "start": 47.78,
+   "end": 48.16
+  },
+  {
+   "word": "pushes.",
+   "start": 48.16,
+   "end": 48.54
+  },
+  {
+   "word": "It's",
+   "start": 49.14,
+   "end": 49.46
+  },
+  {
+   "word": "that",
+   "start": 49.46,
+   "end": 49.64
+  },
+  {
+   "word": "little",
+   "start": 49.64,
+   "end": 49.88
+  },
+  {
+   "word": "plate",
+   "start": 49.88,
+   "end": 50.22
+  },
+  {
+   "word": "that",
+   "start": 50.22,
+   "end": 50.48
+  },
+  {
+   "word": "does",
+   "start": 50.48,
+   "end": 50.7
+  },
+  {
+   "word": "the",
+   "start": 50.7,
+   "end": 50.86
+  },
+  {
+   "word": "folding,",
+   "start": 50.86,
+   "end": 51.3
+  },
+  {
+   "word": "and",
+   "start": 51.98,
+   "end": 52.12
+  },
+  {
+   "word": "on",
+   "start": 52.12,
+   "end": 52.24
+  },
+  {
+   "word": "many",
+   "start": 52.24,
+   "end": 52.46
+  },
+  {
+   "word": "staplers",
+   "start": 52.46,
+   "end": 53.1
+  },
+  {
+   "word": "you",
+   "start": 53.1,
+   "end": 53.6
+  },
+  {
+   "word": "can",
+   "start": 53.6,
+   "end": 53.76
+  },
+  {
+   "word": "turn",
+   "start": 53.76,
+   "end": 54.04
+  },
+  {
+   "word": "that",
+   "start": 54.04,
+   "end": 54.3
+  },
+  {
+   "word": "plate",
+   "start": 54.3,
+   "end": 54.56
+  },
+  {
+   "word": "around.",
+   "start": 54.56,
+   "end": 54.96
+  },
+  {
+   "word": "Now",
+   "start": 55.74,
+   "end": 55.94
+  },
+  {
+   "word": "the",
+   "start": 55.94,
+   "end": 56.14
+  },
+  {
+   "word": "legs",
+   "start": 56.14,
+   "end": 56.48
+  },
+  {
+   "word": "bend",
+   "start": 56.48,
+   "end": 56.84
+  },
+  {
+   "word": "outward,",
+   "start": 56.84,
+   "end": 57.26
+  },
+  {
+   "word": "so",
+   "start": 57.5,
+   "end": 57.68
+  },
+  {
+   "word": "the",
+   "start": 57.68,
+   "end": 57.82
+  },
+  {
+   "word": "staple",
+   "start": 57.82,
+   "end": 58.2
+  },
+  {
+   "word": "is",
+   "start": 58.2,
+   "end": 58.42
+  },
+  {
+   "word": "easy",
+   "start": 58.42,
+   "end": 58.84
+  },
+  {
+   "word": "to",
+   "start": 58.84,
+   "end": 58.98
+  },
+  {
+   "word": "pull",
+   "start": 58.98,
+   "end": 59.22
+  },
+  {
+   "word": "out.",
+   "start": 59.22,
+   "end": 59.5
+  },
+  {
+   "word": "Go",
+   "start": 60.12,
+   "end": 60.26
+  },
+  {
+   "word": "check",
+   "start": 60.26,
+   "end": 60.54
+  },
+  {
+   "word": "yours.",
+   "start": 60.54,
+   "end": 60.88
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "name": "Hook",
+   "start": 0.0,
+   "end": 6.42,
+   "text": "Press a stapler, and the staple goes in straight. But on the back, it's folded. So what folded it?"
+  },
+  {
+   "id": "inside",
+   "name": "Look inside",
+   "start": 6.42,
+   "end": 8.16,
+   "text": "Let's look inside."
+  },
+  {
+   "id": "row",
+   "name": "Row and spring",
+   "start": 8.16,
+   "end": 14.72,
+   "text": "The staples sit in a row, lightly glued together. And a spring keeps pushing that row to the front."
+  },
+  {
+   "id": "blade",
+   "name": "The blade",
+   "start": 14.72,
+   "end": 25.62,
+   "text": "Right above the first staple is a thin metal blade. So when you press, the blade pushes down on just that one, snaps it off the row, and drives it through the paper."
+  },
+  {
+   "id": "legs",
+   "name": "Legs and plate",
+   "start": 25.62,
+   "end": 33.74,
+   "text": "Now two sharp legs are poking out the bottom. But right under the paper is a small metal plate, with two curved grooves."
+  },
+  {
+   "id": "fold",
+   "name": "The fold",
+   "start": 33.74,
+   "end": 42.4,
+   "text": "The legs hit the grooves. And because the grooves are curved, the legs get pushed inward. So they bend toward each other, and fold flat."
+  },
+  {
+   "id": "next",
+   "name": "Next staple",
+   "start": 42.4,
+   "end": 46.22,
+   "text": "Let go, and the spring slides the next staple into place."
+  },
+  {
+   "id": "sum",
+   "name": "Who does the folding",
+   "start": 46.22,
+   "end": 51.86,
+   "text": "So the top of the stapler only pushes. It's that little plate that does the folding."
+  },
+  {
+   "id": "turn",
+   "name": "Turn the plate",
+   "start": 51.86,
+   "end": 60.0,
+   "text": "And on many staplers, you can turn that plate around. Now the legs bend outward, so the staple is easy to pull out."
+  },
+  {
+   "id": "check",
+   "name": "Go check yours",
+   "start": 60.0,
+   "end": 63.127,
+   "text": "Go check yours."
+  }
+ ]
+}

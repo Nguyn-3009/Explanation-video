@@ -1,0 +1,6 @@
+node_modules/
+dist/
+frames/
+assets/fonts/
+voiceover.mp3
+soundtrack.wav
