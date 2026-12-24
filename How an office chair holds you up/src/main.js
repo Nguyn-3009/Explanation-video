@@ -44,6 +44,7 @@ const cam = track([
 const peel = one([6.7, 0], [8.2, 90], [61.6, 90], [62.7, 0]), wipeY = one([5.5, -2], [6.6, 12.5], [61.9, 12.5], [63.0, -2]);
 // the glass person: comes down on "sit", lifts away on "stand up"
 const ghost = one([25.5, 0], [26.1, 1], [28.4, 1], [29.4, 0]), up1 = one([25.5, 1.5], [26.9, 0.25], [27.25, 0]), ghost2 = one([53.2, 0], [53.7, 1], [54.7, 1], [55.2, 0]), up2 = one([53.9, 0], [55.2, 2.2]);
+const GLASS = QS.get('body') !== 'clothed', glassy = one([5.3, 1], [6.4, 0], [62.0, 0], [63.0, 1]);   // see-through body in the opening and ending (?body=clothed shows the clothed one)
 const soloIn = one([54.3, 1], [55.1, 0], [58.1, 0], [58.7, 1]);
 
 // ---------- labels ----------
@@ -66,7 +67,7 @@ function update(t) {
 
   ch.up.position.y = h; ch.setLever(lv); const w = peel(T); ch.setOpen(w * rad, (w > 1 ? win(6.0, 8.6, 25.4, 26.3, T) + win(28.0, 29.2, 53.4, 54.2, T) + win(55.7, 56.5, 60.9, 62.2, T) : 0) * 90 * rad, (win(36.7, 37.6, 45.0, 46.2, T) + win(48.6, 49.2, 50.7, 51.5, T)) * 90 * rad);
   // ---- person: solid at the start and the end, glass when needed in between
-  const g = ghost(T) + ghost2(T), solid = T < 6.7 || T > 61.8, lift = T < 40 ? (g > 0 ? up1(T) : 0) : up2(T) * (T < 56 ? 1 : 0); man.show(solid, g * 0.9); man.root.visible = true; man.uY.value = wipeY(T); if (solid || g > 0.002) man.pose(h + lift, lift * 0.35);
+  const g = ghost(T) + ghost2(T), solid = T < 6.7 || T > 61.8, lift = T < 40 ? (g > 0 ? up1(T) : 0) : up2(T) * (T < 56 ? 1 : 0); if (GLASS && solid) man.show(false, 0.9 * glassy(T), true); else man.show(solid, g * 0.9); man.root.visible = true; man.uY.value = wipeY(T); if (solid || g > 0.002) man.pose(h + lift, lift * 0.35);
   man.grip.position.set(WR.x, WR.y + 0.31 * lv, WR.z); const so = soloIn(T); man.solo.visible = T > 54 && so < 0.999; man.solo.position.set(WR.x - 0.6 * so, WR.y + h + 0.31 * lv + 5 * so, WR.z);
   // ---- gas: blue at rest, orange when squeezed
   const load = smooth(27.3, 28.9, T) * (1 - smooth(53.95, 54.9, T)), push = win(34.2, 34.9, 36.0, 36.8, T), run = win(43.6, 45.5, 48.8, 50.2, T), ha = Math.min(1, load * (0.72 + 0.28 * push - 0.08 * run) + 0.55 * win(60.3, 60.9, 70, 71, T) * 0), hb = 0;
