@@ -12,6 +12,7 @@ for (const [src, dst] of [
   ['@fontsource/inter/files/inter-latin-400-normal.woff2', 'inter-400.woff2'],
   ['@fontsource/inter/files/inter-latin-600-normal.woff2', 'inter-600.woff2'],
 ]) if (!existsSync(`assets/fonts/${dst}`)) copyFileSync(`node_modules/${src}`, `assets/fonts/${dst}`);
-if (!existsSync('voiceover.mp3')) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', 'voiceover.wav', '-b:a', '160k', 'voiceover.mp3']);
+execFileSync('node', ['scripts/add_clicks.mjs'], { stdio: 'inherit' });                       // voiceover.wav + clicks -> soundtrack.wav
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', 'soundtrack.wav', '-b:a', '160k', 'voiceover.mp3']);
 await build({ entryPoints: ['src/main.js'], bundle: true, format: 'esm', outfile: 'dist/main.js', target: 'es2022', logLevel: 'warning' });
 console.log('built dist/main.js');

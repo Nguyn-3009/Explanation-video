@@ -38,14 +38,13 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const started = Date.now(); let doneFrames = 0, loading = Promise.resolve();
 
 async function worker(w, a, b) {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('[page]', e.message));
   // load one page at a time: building the scene and compiling shaders is heavy on a CPU-only machine
-  const load = loading.then(async () => { await page.goto(`http://localhost:${PORT}/?render=1`, { timeout: 180000 }); await page.evaluate(() => window.__ready); });
+  const load = loading.then(async () => { await page.goto(`http://localhost:${PORT}/?render=1${SCALE < 1 ? `&rs=${SCALE}` : ''}`, { timeout: 180000 }); await page.evaluate(() => window.__ready); });
   loading = load.catch(() => {}); await load;
   const seg = join(TMP, `seg_${String(w).padStart(2, '0')}.mp4`);
   const enc = ffmpeg(['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
-    ...(SCALE !== 1 ? ['-vf', `scale=${W}:${H}:flags=lanczos`] : []),
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(FPS), seg]);
   for (let f = a; f < b; f++) {
     await page.evaluate((s) => window.seekTo(s), f / FPS);
@@ -65,7 +64,7 @@ const segs = await Promise.all(Array.from({ length: n }, (_, w) => worker(w, fir
 await browser.close(); server.close();
 
 writeFileSync(join(TMP, 'list.txt'), segs.map((s) => `file '${s}'`).join('\n'));
-const mux = ffmpeg(['-f', 'concat', '-safe', '0', '-i', join(TMP, 'list.txt'), '-ss', String(t0), '-t', String(t1 - t0), '-i', 'voiceover.wav',
+const mux = ffmpeg(['-f', 'concat', '-safe', '0', '-i', join(TMP, 'list.txt'), '-ss', String(t0), '-t', String(t1 - t0), '-i', 'soundtrack.wav',
   '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT]);
 mux.stdin.end(); await mux.done;
 rmSync(TMP, { recursive: true, force: true });

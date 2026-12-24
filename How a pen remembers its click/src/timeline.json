@@ -1,5 +1,5 @@
 {
- "duration": 62.801,
+ "duration": 60.55,
  "words": [
   {
    "word": "Click",
@@ -830,51 +830,6 @@
    "word": "time.",
    "start": 56.58,
    "end": 57.02
-  },
-  {
-   "word": "Now",
-   "start": 58.22,
-   "end": 58.48
-  },
-  {
-   "word": "tag",
-   "start": 58.48,
-   "end": 58.86
-  },
-  {
-   "word": "the",
-   "start": 58.86,
-   "end": 59.06
-  },
-  {
-   "word": "person",
-   "start": 59.06,
-   "end": 59.38
-  },
-  {
-   "word": "who",
-   "start": 59.38,
-   "end": 59.54
-  },
-  {
-   "word": "never",
-   "start": 59.54,
-   "end": 59.76
-  },
-  {
-   "word": "stops",
-   "start": 59.76,
-   "end": 60.14
-  },
-  {
-   "word": "clicking",
-   "start": 60.14,
-   "end": 60.46
-  },
-  {
-   "word": "theirs.",
-   "start": 60.46,
-   "end": 60.88
   }
  ],
  "scenes": [
@@ -938,15 +893,8 @@
    "id": "ending",
    "name": "Ending",
    "start": 52.44,
-   "end": 58.1,
+   "end": 60.55,
    "text": "So your pen doesn't just go in and out. It's been turning this whole time."
-  },
-  {
-   "id": "ask",
-   "name": "Your turn",
-   "start": 58.1,
-   "end": 62.801,
-   "text": "Now, tag the person who never stops clicking theirs."
   }
  ]
 }
