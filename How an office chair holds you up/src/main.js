@@ -46,9 +46,9 @@ const cam = track([
   [74.3, -30, 6, 20.0, 0, 8.2, 0.3, 0, 0.7], [75.7, -33, 6, 20.5, 0, 8.2, 0.3, 0, 0.7], [77.64, -40, 9, 32.0, 0.1, 4.45, 1.0, 0, 0.7], [TL.duration, -36, 9, 30.5, 0.0, 4.2, 1.0, 0, 0.7]]);
 const peel = one([6.7, 0], [8.2, 90], [76.04, 90], [77.14, 0]), wipeY = one([5.5, -2], [6.6, 12.5], [73.0, 12.5], [74.1, -2]);
 // the glass person: comes down on "sit", lifts away on "stand up"
-const ghost = one([25.5, 0], [26.1, 1], [28.4, 1], [29.4, 0]), up1 = one([25.5, 1.5], [26.9, 0.25], [27.25, 0]), ghost2 = one([53.2, 0], [53.7, 1], [54.9, 1], [55.4, 0]), up2 = one([54.1, 0], [55.4, 2.2]);
+const ghost = one([25.5, 0], [26.1, 1], [28.4, 1], [29.4, 0]), up1 = one([25.5, 1.5], [26.9, 0.25], [27.25, 0]), ghost2 = one([53.2, 0], [53.7, 1], [54.55, 1], [55.05, 0]), up2 = one([53.95, 0], [55.1, 2.2]);
 const GLASS = QS.get('body') !== 'clothed', glassy = one([5.3, 1], [6.4, 0], [72.9, 0], [74.0, 1]);   // see-through body in the opening and ending (?body=clothed shows the clothed one)
-const soloIn = one([54.4, 1], [55.15, 0], [69.5, 0], [70.1, 1]);
+const soloIn = one([54.75, 1], [55.4, 0], [69.5, 0], [70.1, 1]);
 
 // ---------- labels ----------
 const updateCaptions = buildCaptions(document.getElementById('captions'), TL.words), labels = new Labels(document.getElementById('labels'), document.getElementById('lines'));
