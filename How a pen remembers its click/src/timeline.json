@@ -1,0 +1,952 @@
+{
+ "duration": 62.801,
+ "words": [
+  {
+   "word": "Click",
+   "start": 0.0,
+   "end": 0.4
+  },
+  {
+   "word": "your",
+   "start": 0.4,
+   "end": 0.6
+  },
+  {
+   "word": "pen.",
+   "start": 0.6,
+   "end": 0.88
+  },
+  {
+   "word": "The",
+   "start": 1.48,
+   "end": 1.62
+  },
+  {
+   "word": "tip",
+   "start": 1.62,
+   "end": 1.84
+  },
+  {
+   "word": "comes",
+   "start": 1.84,
+   "end": 2.12
+  },
+  {
+   "word": "out",
+   "start": 2.12,
+   "end": 2.42
+  },
+  {
+   "word": "and",
+   "start": 2.42,
+   "end": 2.58
+  },
+  {
+   "word": "stays",
+   "start": 2.58,
+   "end": 2.84
+  },
+  {
+   "word": "out,",
+   "start": 2.84,
+   "end": 3.24
+  },
+  {
+   "word": "but",
+   "start": 3.4,
+   "end": 3.64
+  },
+  {
+   "word": "you",
+   "start": 3.64,
+   "end": 3.78
+  },
+  {
+   "word": "already",
+   "start": 3.78,
+   "end": 4.16
+  },
+  {
+   "word": "let",
+   "start": 4.16,
+   "end": 4.4
+  },
+  {
+   "word": "go,",
+   "start": 4.4,
+   "end": 4.74
+  },
+  {
+   "word": "so",
+   "start": 5.0,
+   "end": 5.14
+  },
+  {
+   "word": "what's",
+   "start": 5.14,
+   "end": 5.4
+  },
+  {
+   "word": "holding",
+   "start": 5.4,
+   "end": 5.74
+  },
+  {
+   "word": "it?",
+   "start": 5.74,
+   "end": 5.98
+  },
+  {
+   "word": "Let's",
+   "start": 6.5,
+   "end": 6.88
+  },
+  {
+   "word": "build",
+   "start": 6.88,
+   "end": 7.12
+  },
+  {
+   "word": "one.",
+   "start": 7.12,
+   "end": 7.44
+  },
+  {
+   "word": "First",
+   "start": 8.1,
+   "end": 8.38
+  },
+  {
+   "word": "the",
+   "start": 8.38,
+   "end": 8.68
+  },
+  {
+   "word": "ink,",
+   "start": 8.68,
+   "end": 8.92
+  },
+  {
+   "word": "then",
+   "start": 9.34,
+   "end": 9.6
+  },
+  {
+   "word": "a",
+   "start": 9.6,
+   "end": 9.72
+  },
+  {
+   "word": "spring,",
+   "start": 9.72,
+   "end": 10.02
+  },
+  {
+   "word": "always",
+   "start": 10.34,
+   "end": 10.6
+  },
+  {
+   "word": "trying",
+   "start": 10.6,
+   "end": 10.94
+  },
+  {
+   "word": "to",
+   "start": 10.94,
+   "end": 11.08
+  },
+  {
+   "word": "push",
+   "start": 11.08,
+   "end": 11.28
+  },
+  {
+   "word": "the",
+   "start": 11.28,
+   "end": 11.44
+  },
+  {
+   "word": "ink",
+   "start": 11.44,
+   "end": 11.66
+  },
+  {
+   "word": "back",
+   "start": 11.66,
+   "end": 11.9
+  },
+  {
+   "word": "up.",
+   "start": 11.9,
+   "end": 12.18
+  },
+  {
+   "word": "On",
+   "start": 12.8,
+   "end": 12.98
+  },
+  {
+   "word": "top",
+   "start": 12.98,
+   "end": 13.28
+  },
+  {
+   "word": "goes",
+   "start": 13.28,
+   "end": 13.58
+  },
+  {
+   "word": "this",
+   "start": 13.58,
+   "end": 13.84
+  },
+  {
+   "word": "tiny",
+   "start": 13.84,
+   "end": 14.2
+  },
+  {
+   "word": "part",
+   "start": 14.2,
+   "end": 14.6
+  },
+  {
+   "word": "with",
+   "start": 14.6,
+   "end": 14.84
+  },
+  {
+   "word": "slanted",
+   "start": 14.84,
+   "end": 15.26
+  },
+  {
+   "word": "teeth.",
+   "start": 15.26,
+   "end": 15.64
+  },
+  {
+   "word": "Let's",
+   "start": 16.26,
+   "end": 16.56
+  },
+  {
+   "word": "call",
+   "start": 16.56,
+   "end": 16.76
+  },
+  {
+   "word": "it",
+   "start": 16.76,
+   "end": 16.94
+  },
+  {
+   "word": "the",
+   "start": 16.94,
+   "end": 17.08
+  },
+  {
+   "word": "spinner.",
+   "start": 17.08,
+   "end": 17.36
+  },
+  {
+   "word": "Then",
+   "start": 18.0,
+   "end": 18.24
+  },
+  {
+   "word": "the",
+   "start": 18.24,
+   "end": 18.4
+  },
+  {
+   "word": "button,",
+   "start": 18.4,
+   "end": 18.76
+  },
+  {
+   "word": "and",
+   "start": 19.24,
+   "end": 19.38
+  },
+  {
+   "word": "around",
+   "start": 19.38,
+   "end": 19.66
+  },
+  {
+   "word": "it",
+   "start": 19.66,
+   "end": 19.86
+  },
+  {
+   "word": "all",
+   "start": 19.86,
+   "end": 20.08
+  },
+  {
+   "word": "a",
+   "start": 20.08,
+   "end": 20.3
+  },
+  {
+   "word": "tube",
+   "start": 20.3,
+   "end": 20.62
+  },
+  {
+   "word": "with",
+   "start": 20.62,
+   "end": 20.98
+  },
+  {
+   "word": "ridges",
+   "start": 20.98,
+   "end": 21.46
+  },
+  {
+   "word": "and",
+   "start": 21.46,
+   "end": 21.7
+  },
+  {
+   "word": "gaps",
+   "start": 21.7,
+   "end": 22.0
+  },
+  {
+   "word": "on",
+   "start": 22.0,
+   "end": 22.28
+  },
+  {
+   "word": "the",
+   "start": 22.28,
+   "end": 22.44
+  },
+  {
+   "word": "inside.",
+   "start": 22.44,
+   "end": 22.78
+  },
+  {
+   "word": "Now",
+   "start": 23.6,
+   "end": 23.92
+  },
+  {
+   "word": "press.",
+   "start": 23.92,
+   "end": 24.22
+  },
+  {
+   "word": "The",
+   "start": 24.94,
+   "end": 25.1
+  },
+  {
+   "word": "button",
+   "start": 25.1,
+   "end": 25.38
+  },
+  {
+   "word": "pushes",
+   "start": 25.38,
+   "end": 25.78
+  },
+  {
+   "word": "the",
+   "start": 25.78,
+   "end": 26.02
+  },
+  {
+   "word": "spinner",
+   "start": 26.02,
+   "end": 26.32
+  },
+  {
+   "word": "down",
+   "start": 26.32,
+   "end": 26.74
+  },
+  {
+   "word": "past",
+   "start": 26.74,
+   "end": 27.16
+  },
+  {
+   "word": "the",
+   "start": 27.16,
+   "end": 27.42
+  },
+  {
+   "word": "ridges,",
+   "start": 27.42,
+   "end": 27.8
+  },
+  {
+   "word": "and",
+   "start": 27.8,
+   "end": 28.44
+  },
+  {
+   "word": "because",
+   "start": 28.44,
+   "end": 28.66
+  },
+  {
+   "word": "the",
+   "start": 28.66,
+   "end": 28.9
+  },
+  {
+   "word": "teeth",
+   "start": 28.9,
+   "end": 29.14
+  },
+  {
+   "word": "are",
+   "start": 29.14,
+   "end": 29.38
+  },
+  {
+   "word": "slanted,",
+   "start": 29.38,
+   "end": 29.86
+  },
+  {
+   "word": "the",
+   "start": 30.32,
+   "end": 30.38
+  },
+  {
+   "word": "spinner",
+   "start": 30.38,
+   "end": 30.7
+  },
+  {
+   "word": "slips",
+   "start": 30.7,
+   "end": 31.0
+  },
+  {
+   "word": "sideways",
+   "start": 31.0,
+   "end": 31.62
+  },
+  {
+   "word": "and",
+   "start": 31.62,
+   "end": 31.94
+  },
+  {
+   "word": "turns",
+   "start": 31.94,
+   "end": 32.3
+  },
+  {
+   "word": "a",
+   "start": 32.3,
+   "end": 32.54
+  },
+  {
+   "word": "little.",
+   "start": 32.54,
+   "end": 32.68
+  },
+  {
+   "word": "Let",
+   "start": 33.22,
+   "end": 33.42
+  },
+  {
+   "word": "go",
+   "start": 33.42,
+   "end": 33.74
+  },
+  {
+   "word": "and",
+   "start": 33.74,
+   "end": 34.02
+  },
+  {
+   "word": "the",
+   "start": 34.02,
+   "end": 34.16
+  },
+  {
+   "word": "spring",
+   "start": 34.16,
+   "end": 34.44
+  },
+  {
+   "word": "pushes",
+   "start": 34.44,
+   "end": 34.86
+  },
+  {
+   "word": "it",
+   "start": 34.86,
+   "end": 35.02
+  },
+  {
+   "word": "back",
+   "start": 35.02,
+   "end": 35.2
+  },
+  {
+   "word": "up,",
+   "start": 35.2,
+   "end": 35.52
+  },
+  {
+   "word": "but",
+   "start": 36.0,
+   "end": 36.16
+  },
+  {
+   "word": "now",
+   "start": 36.16,
+   "end": 36.38
+  },
+  {
+   "word": "it's",
+   "start": 36.38,
+   "end": 36.66
+  },
+  {
+   "word": "turned",
+   "start": 36.66,
+   "end": 37.02
+  },
+  {
+   "word": "so",
+   "start": 37.02,
+   "end": 37.36
+  },
+  {
+   "word": "it",
+   "start": 37.36,
+   "end": 37.52
+  },
+  {
+   "word": "hits",
+   "start": 37.52,
+   "end": 37.7
+  },
+  {
+   "word": "a",
+   "start": 37.7,
+   "end": 37.88
+  },
+  {
+   "word": "ridge",
+   "start": 37.88,
+   "end": 38.12
+  },
+  {
+   "word": "and",
+   "start": 38.12,
+   "end": 38.42
+  },
+  {
+   "word": "gets",
+   "start": 38.42,
+   "end": 38.64
+  },
+  {
+   "word": "stuck.",
+   "start": 38.64,
+   "end": 39.02
+  },
+  {
+   "word": "That's",
+   "start": 39.6,
+   "end": 39.88
+  },
+  {
+   "word": "why",
+   "start": 39.88,
+   "end": 40.08
+  },
+  {
+   "word": "the",
+   "start": 40.08,
+   "end": 40.24
+  },
+  {
+   "word": "tip",
+   "start": 40.24,
+   "end": 40.44
+  },
+  {
+   "word": "stays",
+   "start": 40.44,
+   "end": 40.78
+  },
+  {
+   "word": "out.",
+   "start": 40.78,
+   "end": 41.16
+  },
+  {
+   "word": "Click",
+   "start": 41.7,
+   "end": 41.88
+  },
+  {
+   "word": "again",
+   "start": 41.88,
+   "end": 42.28
+  },
+  {
+   "word": "and",
+   "start": 42.28,
+   "end": 42.5
+  },
+  {
+   "word": "it",
+   "start": 42.5,
+   "end": 42.62
+  },
+  {
+   "word": "turns",
+   "start": 42.62,
+   "end": 42.88
+  },
+  {
+   "word": "a",
+   "start": 42.88,
+   "end": 43.1
+  },
+  {
+   "word": "little",
+   "start": 43.1,
+   "end": 43.18
+  },
+  {
+   "word": "more.",
+   "start": 43.18,
+   "end": 43.5
+  },
+  {
+   "word": "So",
+   "start": 43.92,
+   "end": 44.12
+  },
+  {
+   "word": "this",
+   "start": 44.12,
+   "end": 44.34
+  },
+  {
+   "word": "time",
+   "start": 44.34,
+   "end": 44.72
+  },
+  {
+   "word": "it",
+   "start": 44.72,
+   "end": 44.92
+  },
+  {
+   "word": "finds",
+   "start": 44.92,
+   "end": 45.26
+  },
+  {
+   "word": "a",
+   "start": 45.26,
+   "end": 45.46
+  },
+  {
+   "word": "gap",
+   "start": 45.46,
+   "end": 45.7
+  },
+  {
+   "word": "and",
+   "start": 45.7,
+   "end": 45.94
+  },
+  {
+   "word": "slides",
+   "start": 45.94,
+   "end": 46.3
+  },
+  {
+   "word": "all",
+   "start": 46.3,
+   "end": 46.8
+  },
+  {
+   "word": "the",
+   "start": 46.8,
+   "end": 46.98
+  },
+  {
+   "word": "way",
+   "start": 46.98,
+   "end": 47.2
+  },
+  {
+   "word": "up.",
+   "start": 47.2,
+   "end": 47.44
+  },
+  {
+   "word": "The",
+   "start": 47.94,
+   "end": 48.04
+  },
+  {
+   "word": "tip",
+   "start": 48.04,
+   "end": 48.28
+  },
+  {
+   "word": "goes",
+   "start": 48.28,
+   "end": 48.56
+  },
+  {
+   "word": "back",
+   "start": 48.56,
+   "end": 48.82
+  },
+  {
+   "word": "in.",
+   "start": 48.82,
+   "end": 49.2
+  },
+  {
+   "word": "Ridge,",
+   "start": 49.84,
+   "end": 50.12
+  },
+  {
+   "word": "gap,",
+   "start": 50.32,
+   "end": 50.38
+  },
+  {
+   "word": "ridge,",
+   "start": 50.6,
+   "end": 50.76
+  },
+  {
+   "word": "gap,",
+   "start": 51.02,
+   "end": 51.22
+  },
+  {
+   "word": "one",
+   "start": 51.42,
+   "end": 51.56
+  },
+  {
+   "word": "click",
+   "start": 51.56,
+   "end": 51.76
+  },
+  {
+   "word": "each.",
+   "start": 51.76,
+   "end": 52.14
+  },
+  {
+   "word": "So",
+   "start": 52.56,
+   "end": 52.84
+  },
+  {
+   "word": "your",
+   "start": 52.84,
+   "end": 53.0
+  },
+  {
+   "word": "pen",
+   "start": 53.0,
+   "end": 53.24
+  },
+  {
+   "word": "doesn't",
+   "start": 53.24,
+   "end": 53.64
+  },
+  {
+   "word": "just",
+   "start": 53.64,
+   "end": 53.84
+  },
+  {
+   "word": "go",
+   "start": 53.84,
+   "end": 54.14
+  },
+  {
+   "word": "in",
+   "start": 54.14,
+   "end": 54.46
+  },
+  {
+   "word": "and",
+   "start": 54.46,
+   "end": 54.58
+  },
+  {
+   "word": "out.",
+   "start": 54.58,
+   "end": 54.88
+  },
+  {
+   "word": "It's",
+   "start": 54.88,
+   "end": 55.56
+  },
+  {
+   "word": "been",
+   "start": 55.56,
+   "end": 55.74
+  },
+  {
+   "word": "turning",
+   "start": 55.74,
+   "end": 56.04
+  },
+  {
+   "word": "this",
+   "start": 56.04,
+   "end": 56.34
+  },
+  {
+   "word": "whole",
+   "start": 56.34,
+   "end": 56.58
+  },
+  {
+   "word": "time.",
+   "start": 56.58,
+   "end": 57.02
+  },
+  {
+   "word": "Now",
+   "start": 58.22,
+   "end": 58.48
+  },
+  {
+   "word": "tag",
+   "start": 58.48,
+   "end": 58.86
+  },
+  {
+   "word": "the",
+   "start": 58.86,
+   "end": 59.06
+  },
+  {
+   "word": "person",
+   "start": 59.06,
+   "end": 59.38
+  },
+  {
+   "word": "who",
+   "start": 59.38,
+   "end": 59.54
+  },
+  {
+   "word": "never",
+   "start": 59.54,
+   "end": 59.76
+  },
+  {
+   "word": "stops",
+   "start": 59.76,
+   "end": 60.14
+  },
+  {
+   "word": "clicking",
+   "start": 60.14,
+   "end": 60.46
+  },
+  {
+   "word": "theirs.",
+   "start": 60.46,
+   "end": 60.88
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "name": "Hook",
+   "start": 0.0,
+   "end": 6.38,
+   "text": "Click your pen. The tip comes out, and stays out. But you already let go. So what's holding it?"
+  },
+  {
+   "id": "build",
+   "name": "Let's build one",
+   "start": 6.38,
+   "end": 7.98,
+   "text": "Let's build one."
+  },
+  {
+   "id": "ink",
+   "name": "Ink and spring",
+   "start": 7.98,
+   "end": 12.68,
+   "text": "First, the ink. Then a spring, always trying to push the ink back up."
+  },
+  {
+   "id": "parts",
+   "name": "Spinner, button, tube",
+   "start": 12.68,
+   "end": 23.48,
+   "text": "On top goes this tiny part with slanted teeth. Let's call it the spinner. Then the button. And around it all, a tube, with ridges and gaps on the inside."
+  },
+  {
+   "id": "press",
+   "name": "Press",
+   "start": 23.48,
+   "end": 33.1,
+   "text": "Now, press. The button pushes the spinner down, past the ridges. And because the teeth are slanted, the spinner slips sideways, and turns a little."
+  },
+  {
+   "id": "stuck",
+   "name": "Stuck on a ridge",
+   "start": 33.1,
+   "end": 41.58,
+   "text": "Let go, and the spring pushes it back up. But now it's turned, so it hits a ridge, and gets stuck. That's why the tip stays out."
+  },
+  {
+   "id": "again",
+   "name": "Click again",
+   "start": 41.58,
+   "end": 49.72,
+   "text": "Click again, and it turns a little more. So this time, it finds a gap, and slides all the way up. The tip goes back in."
+  },
+  {
+   "id": "rhythm",
+   "name": "Ridge, gap",
+   "start": 49.72,
+   "end": 52.44,
+   "text": "Ridge. Gap. Ridge. Gap. One click each."
+  },
+  {
+   "id": "ending",
+   "name": "Ending",
+   "start": 52.44,
+   "end": 58.1,
+   "text": "So your pen doesn't just go in and out. It's been turning this whole time."
+  },
+  {
+   "id": "ask",
+   "name": "Your turn",
+   "start": 58.1,
+   "end": 62.801,
+   "text": "Now, tag the person who never stops clicking theirs."
+  }
+ ]
+}
