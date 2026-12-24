@@ -28,8 +28,9 @@ const rimL = new THREE.DirectionalLight(0x5aa8ff, 1.3), rimR = new THREE.Directi
 // ---------- models ----------
 const M = makeMaterials(makeTextures()), st = buildStapler(M), rig = new THREE.Group(); rig.add(st.root); scene.add(rig);
 const hand = await buildFinger('assets/models/hand.glb'); hand.scale.setScalar(4.0); st.G.handle.add(hand);   // 1 unit = 2.5 cm for the hand too
-const plane = new THREE.Plane(new V3(0, 0, -1), 100); renderer.clippingPlanes = [plane]; renderer.localClippingEnabled = true;
-const back = new THREE.Plane(new V3(0, 0, 1), 100); st.root.traverse((o) => { if (o.material && !o.material.isShaderMaterial) for (const m of [o.material].flat()) m.clippingPlanes = [back]; });   // hides the far end in the close-ups, so nothing distracts behind the staple                     // cuts everything open just in front of the staple
+const plane = new THREE.Plane(new V3(0, 0, -1), 100); renderer.localClippingEnabled = true;
+const back = new THREE.Plane(new V3(0, 0, 1), 100); st.root.traverse((o) => { if (o.material && !o.material.isShaderMaterial) for (const m of [o.material].flat()) m.clippingPlanes = [back]; });
+for (const g of [st.G.base, st.G.plate, st.G.paper]) g.traverse((o) => { if (o.material && !o.material.isShaderMaterial && o !== st.staple) for (const m of [o.material].flat()) m.clippingPlanes = [back, plane]; });   // hides the far end in the close-ups, so nothing distracts behind the staple                     // cuts the base, plate and paper open just in front of the staple
 const capD = new THREE.Mesh(new THREE.PlaneGeometry(1.21, 0.275), new THREE.MeshStandardMaterial({ color: 0x223040, roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.22, emissiveMap: (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#6f93b8'); g.addColorStop(0.05, '#3a5878'); g.addColorStop(1, '#0a121c'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })() })); st.root.add(capD);
 
 // ---------- camera: yaw, pitch, distance, the point we look at, how far above the captions it sits ----------
@@ -44,7 +45,7 @@ const cam = track([
 const zback = track([[23.2, -6.2], [25.6, -0.36], [28.9, -0.36], [30.4, -0.8], [42.6, -0.8], [43.5, -6.2], [48.3, -6.2], [49.9, -0.8], [51.3, -0.8], [51.9, -6.2], [55.7, -6.2], [56.4, -0.8], [57.4, -0.8], [57.9, -6.2]]);
 const zcut = track([[0, 3.6], [20.0, 3.6], [20.9, 0.0125], [51.4, 0.0125], [52.2, 3.6], [55.05, 3.6], [55.6, 0.0125], [59.88, 0.0125], [60.5, 3.6]]);
 const away = {            // where the parts are while the stapler is apart: height offset
-  handle: track([[6.5, 0], [7.35, 1.9], [8.05, 1.9], [8.95, 8], [14.6, 6], [15.75, 0]]), mag: track([[6.5, 0], [7.35, 0.55], [8.05, 0.55], [9.0, 0]]), base: track([[6.5, 0], [7.35, -0.55], [8.05, -0.55], [8.95, -7], [28.5, -2.6], [29.7, 0]]) };
+  handle: track([[6.5, 0], [7.35, 1.9], [8.05, 1.9], [8.95, 8], [14.6, 6], [15.75, 0]]), mag: track([[6.5, 0], [7.35, 0.55], [8.05, 0.55], [9.0, 0]]), base: track([[6.5, 0], [7.35, -0.55], [8.05, -0.55], [8.95, -7], [27.3, -7], [28.6, -2.0], [29.7, 0]]) };
 const paperAt = track([   // x, y, z, tilt (degrees)
   [1.12, 0, 0, 0, 0], [2.1, 0, 1.55, 2.2, 30], [2.72, 0, 1.58, 2.2, 32], [4.12, 0, 1.75, 2.2, -122], [5.95, 0, 1.75, 2.2, -128], [6.6, 6.5, 2.2, 1.0, -100], [7.0, 6.5, 0, 0, 0], [17.5, 6.5, 0, 0, 0], [18.6, 0, 0, 0, 0], [42.7, 0, 0, 0, 0], [43.1, 0.35, 0.10, 0, 0], [44.0, 6.5, 0.2, 0, 0], [46.2, 6.5, 0, 0, 0], [47.1, 0, 0, 0, 0], [51.35, 0, 0, 0, 0], [51.65, 0.25, 0.12, 0, 0], [52.6, 6.5, 0.3, 0, 0], [54.7, 6.5, 0, 0, 0], [55.4, 0, 0, 0, 0], [59.85, 0, 0, 0, 0], [60.5, 6.5, 0.3, 0, 0]]);
 const plateTurn = track([[53.25, 0, 0], [53.65, 0, 0.17], [54.65, 1, 0.17], [54.98, 1, 0]]);
