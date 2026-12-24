@@ -61,6 +61,8 @@ export function buildPen(M) {
     const s = new THREE.Shape(); s.moveTo(0, 0.79); s.lineTo(0.075, 0.79); s.quadraticCurveTo(0.105, 0.79, 0.102, 0.75); s.lineTo(0.052, -0.66); s.quadraticCurveTo(0.045, -0.72, 0.022, -0.68); s.lineTo(0.036, -0.62); s.lineTo(0.078, 0.735); s.quadraticCurveTo(0.08, 0.755, 0.06, 0.755); s.lineTo(0, 0.755); s.closePath();
     add(clip, toCreasedNormals(new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 }), 0.6).translate(R - 0.01, 0, -0.035), chrome); }
   const solids = [...G.upper.children, ...G.lower.children];
+  // the part of the shell that isn't shown yet must not cast a shadow either
+  const cutDepth = cutAt(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), U, 'pen-depth'); for (const g of solids) g.traverse((m) => { if (m.isMesh) m.customDepthMaterial = cutDepth; });
   // ---- shell, clear version
   const cu = clearShell(lathe([[R, JOIN + 0.015], [R, 0.755], [R + 0.004, 0.775], [R - 0.012, K.top], [0.14, K.top + 0.004], [0.128, K.top - 0.004]], 96), U), cl = clearShell(lathe([...nose, ...Array.from({ length: 41 }, (_, i) => { const y = g0 + gl * i / 40; return [taper(y), y]; }), [R, JOIN]], 96), U);
   const rimM = glowLine(0x7cc6ff, 0.55), rim = (g, r, y) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0028, 8, 96).rotateX(Math.PI / 2), rimM); m.position.y = y; m.renderOrder = 31; g.add(m); return m; };
