@@ -82,7 +82,7 @@ function update(t) {
   G.base.position.y = by; G.base.visible = by > -6.5; G.handle.visible = hy < 7.5;
   const nextIn = f && !busy ? smooth(f.feed, f.feed + 0.16, T) : 1; st.next.visible = !busy; st.feed.position.z = (busy ? 0 : -Q.pitch * (1 - nextIn)) + push(T)[1]; st.setSpring(st.pz - 0.24 + st.feed.position.z);
   // ---- paper and its staple
-  const [, px, py, pz2, rx] = paperAt(T); G.paper.visible = px < 6.4; G.paper.position.set(px, py + (px === 0 && py === 0 ? g : g * (T > 40 ? 1 : 0)), pz2); G.paper.rotation.x = rx * rad;
+  const [, px, py, pz2, rx] = paperAt(T); G.paper.visible = px < 6.4; G.paper.position.set(px, py + (T > 6.9 ? g : 0), pz2); G.paper.rotation.x = rx * rad;
   st.staple.visible = !!f && G.paper.visible && T < [6.7, 45, 53, 99][fi]; if (f) st.staple.userData.set(f.yc(T), T < 1.2 || fi > 0 ? (T < f.t1 ? -g : 0) : 0, f.side);
   // ---- plate
   const [, tr, tl] = plateTurn(T); st.turn.rotation.y = tr * Math.PI; G.plate.position.y = by + tl; G.plate.visible = G.base.visible; st.setCap(cutOn && G.plate.visible ? zc : 9, tr * Math.PI, by + tl);
