@@ -11,18 +11,20 @@ export function track(keys) {
 }
 export const one = (...k) => { const f = track(k); return (t) => f(t)[1]; };
 // height of the seat (1 = 10 cm), 0 = highest
-export const seat = one([1.25, 0], [3.2, -0.72], [3.32, -0.75], [3.5, -0.73], [6.3, -0.73], [7.6, -0.15], [23.35, -0.15], [23.85, 0.0], [24.6, -0.42], [25.35, -0.15], [27.2, -0.15], [28.35, -0.345], [28.75, -0.29], [29.15, -0.31], [31.9, -0.36], [34.4, -0.36], [35.1, -0.30], [44.1, -0.30], [49.3, -0.98], [49.75, -1.0], [50.0, -0.985], [53.9, -0.985], [54.8, -0.95], [56.05, -0.95], [57.75, -0.12], [58.2, -0.10], [62.75, -0.10], [64.5, -0.62], [64.7, -0.60]);
+export const seat = one([1.25, 0], [3.2, -0.72], [3.32, -0.75], [3.5, -0.73], [6.3, -0.73], [7.6, -0.15], [23.35, -0.15], [23.85, 0.0], [24.6, -0.42], [25.35, -0.15], [27.2, -0.15], [28.35, -0.345], [28.75, -0.29], [29.15, -0.31], [31.9, -0.36], [34.4, -0.36], [35.1, -0.30], [44.1, -0.30], [49.3, -0.98], [49.75, -1.0], [50.0, -0.985], [54.1, -0.985], [55.1, -0.95], [62.9, -0.95], [64.5, -0.60], [68.5, -0.13], [69.2, -0.10], [77.19, -0.10], [78.94, -0.62], [79.14, -0.60]);
 // lever: 0 = at rest, 1 = pulled up, valve open
-export const lever = one([0.35, 0], [0.95, 1], [2.95, 1], [3.2, 0], [42.15, 0], [43.45, 1], [49.05, 1], [49.75, 0], [55.0, 0], [55.6, 1], [57.6, 1], [57.95, 0], [62.35, 0], [62.7, 1], [64.4, 1], [64.6, 0]);
+export const lever = one([0.35, 0], [0.95, 1], [2.95, 1], [3.2, 0], [42.15, 0], [43.45, 1], [49.05, 1], [49.75, 0], [55.15, 0], [55.75, 0.35], [61.75, 0.35], [62.5, 1], [69.05, 1], [69.4, 0], [76.79, 0], [77.14, 1], [78.84, 1], [79.04, 0]);
+// the little door: after standing up, the lever first only takes up the slack (0.35), then pushes the door open
+export const valve = (t) => (t < 54.5 || t > 66 ? lever(t) : Math.max(0, (lever(t) - 0.35) / 0.65));
 // share of the gas that sits above the plug: only changes while the valve is open
 const prog = (a, b) => (t) => Math.min(1, Math.max(0, (seat(t) - seat(a)) / (seat(b) - seat(a))));
-const share = (h) => (1.58 + h) / 1.86, F0 = share(-0.15), F1 = share(-1), sink = prog(44.1, 49.75), rise = prog(56.05, 58.2);
-export const above = (t) => (t < 44.1 ? F0 : t < 50 ? F0 + (F1 - F0) * sink(t) : t < 56.05 ? F1 : F1 + (F0 - F1) * rise(t));
-export const FLOW = [{ a: 44.1, b: 49.75, dir: 1 }, { a: 56.05, b: 58.2, dir: -1 }];
+const share = (h) => (1.58 + h) / 1.86, F0 = share(-0.15), F1 = share(-1), sink = prog(44.1, 49.75), rise = prog(62.9, 69.2);
+export const above = (t) => (t < 44.1 ? F0 : t < 50 ? F0 + (F1 - F0) * sink(t) : t < 62.9 ? F1 : F1 + (F0 - F1) * rise(t));
+export const FLOW = [{ a: 44.1, b: 49.75, dir: 1 }, { a: 62.9, b: 69.2, dir: -1 }];
 // lever: it clicks as it is pulled; hiss: gas rushing through the open valve (as loud as the seat is fast); thunk: the little door shuts. big = the close-up of the valve
 export const SOUNDS = [
   { k: 'lever', t: 0.80 }, { k: 'hiss', t: 1.25, d: 1.95 }, { k: 'thunk', t: 3.17 },
   { k: 'lever', t: 43.22, big: 1 }, { k: 'hiss', t: 44.05, d: 5.65, big: 1 }, { k: 'thunk', t: 49.68, big: 1 },
-  { k: 'lever', t: 55.45 }, { k: 'hiss', t: 56.05, d: 1.85 }, { k: 'thunk', t: 57.90 },
-  { k: 'lever', t: 62.58 }, { k: 'hiss', t: 62.75, d: 1.80 }, { k: 'thunk', t: 64.56 },
+  { k: 'lever', t: 62.05, big: 1 }, { k: 'hiss', t: 62.85, d: 6.2, big: 1 }, { k: 'thunk', t: 69.36, big: 1 },
+  { k: 'lever', t: 77.02 }, { k: 'hiss', t: 77.19, d: 1.80 }, { k: 'thunk', t: 79.00 },
 ];

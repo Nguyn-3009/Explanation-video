@@ -1,5 +1,5 @@
 {
- "duration": 65.345,
+ "duration": 79.788,
  "words": [
   {
    "word": "Pull",
@@ -439,11 +439,11 @@
   {
    "word": "the",
    "start": 27.84,
-   "end": 28.08
+   "end": 28.06
   },
   {
    "word": "tube",
-   "start": 28.08,
+   "start": 28.06,
    "end": 28.34
   },
   {
@@ -509,16 +509,16 @@
   {
    "word": "has",
    "start": 32.84,
-   "end": 33.06
+   "end": 33.08
   },
   {
    "word": "nowhere",
-   "start": 33.06,
-   "end": 33.36
+   "start": 33.08,
+   "end": 33.38
   },
   {
    "word": "to",
-   "start": 33.36,
+   "start": 33.38,
    "end": 33.66
   },
   {
@@ -653,7 +653,7 @@
   },
   {
    "word": "When",
-   "start": 41.68,
+   "start": 41.7,
    "end": 41.92
   },
   {
@@ -693,7 +693,7 @@
   },
   {
    "word": "So",
-   "start": 44.4,
+   "start": 44.38,
    "end": 44.62
   },
   {
@@ -758,17 +758,17 @@
   },
   {
    "word": "Let",
-   "start": 48.52,
+   "start": 48.5,
    "end": 48.8
   },
   {
    "word": "go",
    "start": 48.8,
-   "end": 49.12
+   "end": 49.14
   },
   {
    "word": "and",
-   "start": 49.12,
+   "start": 49.14,
    "end": 49.42
   },
   {
@@ -824,162 +824,367 @@
   {
    "word": "stop",
    "start": 52.44,
-   "end": 52.68
+   "end": 52.7
   },
   {
    "word": "right",
-   "start": 52.68,
+   "start": 52.7,
    "end": 53.02
   },
   {
    "word": "there.",
    "start": 53.02,
-   "end": 53.38
+   "end": 53.36
   },
   {
-   "word": "And",
-   "start": 53.84,
-   "end": 54.08
-  },
-  {
-   "word": "if",
-   "start": 54.08,
-   "end": 54.2
-  },
-  {
-   "word": "you",
-   "start": 54.2,
-   "end": 54.34
+   "word": "Now",
+   "start": 53.94,
+   "end": 54.16
   },
   {
    "word": "stand",
-   "start": 54.34,
-   "end": 54.6
+   "start": 54.16,
+   "end": 54.48
   },
   {
    "word": "up",
-   "start": 54.6,
-   "end": 54.86
+   "start": 54.48,
+   "end": 54.84
   },
   {
    "word": "and",
-   "start": 54.86,
-   "end": 54.96
+   "start": 54.84,
+   "end": 54.98
   },
   {
    "word": "pull",
-   "start": 54.96,
-   "end": 55.18
+   "start": 54.98,
+   "end": 55.22
   },
   {
    "word": "the",
-   "start": 55.18,
-   "end": 55.34
+   "start": 55.22,
+   "end": 55.38
   },
   {
-   "word": "lever,",
-   "start": 55.34,
-   "end": 55.58
+   "word": "lever",
+   "start": 55.38,
+   "end": 55.6
   },
   {
-   "word": "the",
-   "start": 56.12,
-   "end": 56.18
+   "word": "again.",
+   "start": 55.6,
+   "end": 55.96
+  },
+  {
+   "word": "The",
+   "start": 56.46,
+   "end": 56.66
+  },
+  {
+   "word": "squeezed",
+   "start": 56.66,
+   "end": 57.02
   },
   {
    "word": "gas",
-   "start": 56.18,
-   "end": 56.52
+   "start": 57.02,
+   "end": 57.5
   },
   {
-   "word": "pushes",
-   "start": 56.52,
-   "end": 56.92
+   "word": "was",
+   "start": 57.5,
+   "end": 57.74
   },
   {
-   "word": "the",
-   "start": 56.92,
-   "end": 57.16
+   "word": "always",
+   "start": 57.74,
+   "end": 58.18
   },
   {
-   "word": "seat",
-   "start": 57.16,
-   "end": 57.4
+   "word": "pushing",
+   "start": 58.18,
+   "end": 58.58
   },
   {
-   "word": "back",
-   "start": 57.4,
-   "end": 57.64
-  },
-  {
-   "word": "up.",
-   "start": 57.64,
-   "end": 57.94
-  },
-  {
-   "word": "So",
-   "start": 58.38,
-   "end": 58.74
-  },
-  {
-   "word": "it",
-   "start": 58.74,
+   "word": "up",
+   "start": 58.58,
    "end": 58.86
   },
   {
-   "word": "isn't",
+   "word": "but",
    "start": 58.86,
-   "end": 59.08
+   "end": 59.06
+  },
+  {
+   "word": "your",
+   "start": 59.06,
+   "end": 59.26
+  },
+  {
+   "word": "weight",
+   "start": 59.26,
+   "end": 59.54
+  },
+  {
+   "word": "was",
+   "start": 59.54,
+   "end": 59.76
+  },
+  {
+   "word": "winning.",
+   "start": 59.76,
+   "end": 60.02
+  },
+  {
+   "word": "Now",
+   "start": 60.7,
+   "end": 61.0
+  },
+  {
+   "word": "you're",
+   "start": 61.0,
+   "end": 61.24
+  },
+  {
+   "word": "gone",
+   "start": 61.24,
+   "end": 61.58
+  },
+  {
+   "word": "so",
+   "start": 61.58,
+   "end": 62.06
+  },
+  {
+   "word": "the",
+   "start": 62.06,
+   "end": 62.2
+  },
+  {
+   "word": "gas",
+   "start": 62.2,
+   "end": 62.54
+  },
+  {
+   "word": "wins",
+   "start": 62.54,
+   "end": 62.94
+  },
+  {
+   "word": "and",
+   "start": 62.94,
+   "end": 63.24
+  },
+  {
+   "word": "the",
+   "start": 63.24,
+   "end": 63.36
+  },
+  {
+   "word": "seat",
+   "start": 63.36,
+   "end": 63.58
+  },
+  {
+   "word": "rises.",
+   "start": 63.58,
+   "end": 64.12
+  },
+  {
+   "word": "And",
+   "start": 64.82,
+   "end": 64.92
+  },
+  {
+   "word": "as",
+   "start": 64.92,
+   "end": 65.14
+  },
+  {
+   "word": "it",
+   "start": 65.14,
+   "end": 65.26
+  },
+  {
+   "word": "rises,",
+   "start": 65.26,
+   "end": 65.76
+  },
+  {
+   "word": "the",
+   "start": 66.22,
+   "end": 66.3
+  },
+  {
+   "word": "bottom",
+   "start": 66.3,
+   "end": 66.66
+  },
+  {
+   "word": "of",
+   "start": 66.66,
+   "end": 66.86
+  },
+  {
+   "word": "the",
+   "start": 66.86,
+   "end": 66.96
+  },
+  {
+   "word": "tube",
+   "start": 66.96,
+   "end": 67.24
+  },
+  {
+   "word": "pushes",
+   "start": 67.24,
+   "end": 67.66
+  },
+  {
+   "word": "the",
+   "start": 67.66,
+   "end": 67.9
+  },
+  {
+   "word": "gas",
+   "start": 67.9,
+   "end": 68.22
+  },
+  {
+   "word": "back",
+   "start": 68.22,
+   "end": 68.52
+  },
+  {
+   "word": "to",
+   "start": 68.52,
+   "end": 68.7
+  },
+  {
+   "word": "the",
+   "start": 68.7,
+   "end": 68.8
+  },
+  {
+   "word": "top.",
+   "start": 68.8,
+   "end": 69.22
+  },
+  {
+   "word": "So",
+   "start": 69.56,
+   "end": 69.86
+  },
+  {
+   "word": "it",
+   "start": 69.86,
+   "end": 70.0
+  },
+  {
+   "word": "isn't",
+   "start": 70.0,
+   "end": 70.24
   },
   {
    "word": "metal",
-   "start": 59.08,
-   "end": 59.32
+   "start": 70.24,
+   "end": 70.54
   },
   {
    "word": "holding",
-   "start": 59.32,
-   "end": 59.68
+   "start": 70.54,
+   "end": 70.9
   },
   {
    "word": "you",
-   "start": 59.68,
-   "end": 59.92
+   "start": 70.9,
+   "end": 71.16
   },
   {
    "word": "up.",
-   "start": 59.92,
-   "end": 60.14
+   "start": 71.16,
+   "end": 71.38
   },
   {
    "word": "It's",
-   "start": 60.5,
-   "end": 60.72
+   "start": 71.78,
+   "end": 72.08
   },
   {
    "word": "trapped",
-   "start": 60.72,
-   "end": 60.98
+   "start": 72.08,
+   "end": 72.42
   },
   {
    "word": "gas.",
-   "start": 60.98,
-   "end": 61.4
+   "start": 72.42,
+   "end": 72.78
+  },
+  {
+   "word": "And",
+   "start": 73.36,
+   "end": 73.54
+  },
+  {
+   "word": "it's",
+   "start": 73.54,
+   "end": 73.72
+  },
+  {
+   "word": "mostly",
+   "start": 73.72,
+   "end": 74.0
+  },
+  {
+   "word": "the",
+   "start": 74.0,
+   "end": 74.26
+  },
+  {
+   "word": "same",
+   "start": 74.26,
+   "end": 74.54
+  },
+  {
+   "word": "stuff",
+   "start": 74.54,
+   "end": 74.86
+  },
+  {
+   "word": "you're",
+   "start": 74.86,
+   "end": 75.12
+  },
+  {
+   "word": "breathing",
+   "start": 75.12,
+   "end": 75.4
+  },
+  {
+   "word": "right",
+   "start": 75.4,
+   "end": 75.74
+  },
+  {
+   "word": "now.",
+   "start": 75.74,
+   "end": 76.1
   },
   {
    "word": "Go",
-   "start": 62.26,
-   "end": 62.46
+   "start": 76.76,
+   "end": 76.9
   },
   {
    "word": "try",
-   "start": 62.46,
-   "end": 62.78
+   "start": 76.9,
+   "end": 77.2
   },
   {
    "word": "yours.",
-   "start": 62.78,
-   "end": 63.16
+   "start": 77.2,
+   "end": 77.6
   }
  ],
  "scenes": [
@@ -1022,35 +1227,35 @@
    "id": "valve",
    "name": "The valve opens",
    "start": 36.6,
-   "end": 48.4,
+   "end": 48.38,
    "text": "Now, at the top of the tube is a tiny valve. It works like a little door. When you pull the lever, the door opens. So the gas slips around to the space below the plug, and you sink."
   },
   {
    "id": "shut",
    "name": "The valve shuts",
-   "start": 48.4,
-   "end": 53.72,
+   "start": 48.38,
+   "end": 53.82,
    "text": "Let go, and the door shuts. The gas is trapped again, so you stop right there."
   },
   {
    "id": "rise",
    "name": "Back up",
-   "start": 53.72,
-   "end": 58.26,
-   "text": "And if you stand up and pull the lever, the gas pushes the seat back up."
+   "start": 53.82,
+   "end": 69.44,
+   "text": "Now stand up, and pull the lever again. The squeezed gas was always pushing up, but your weight was winning. Now you're gone, so the gas wins, and the seat rises. And as it rises, the bottom of the tube pushes the gas back to the top."
   },
   {
    "id": "sum",
    "name": "Trapped gas",
-   "start": 58.26,
-   "end": 62.14,
-   "text": "So it isn't metal holding you up. It's trapped gas."
+   "start": 69.44,
+   "end": 76.64,
+   "text": "So it isn't metal holding you up. It's trapped gas. And it's mostly the same stuff you're breathing right now."
   },
   {
    "id": "try",
    "name": "Go try yours",
-   "start": 62.14,
-   "end": 65.345,
+   "start": 76.64,
+   "end": 79.788,
    "text": "Go try yours."
   }
  ]
