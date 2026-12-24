@@ -34,11 +34,12 @@ function ffmpeg(args) {
 }
 
 const server = await serve(PORT);
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// one browser per worker: pages in the same browser share a single drawing process and would wait for each other
+const launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const started = Date.now(); let doneFrames = 0, loading = Promise.resolve();
 
 async function worker(w, a, b) {
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const browser = await launch(), page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('[page]', e.message));
   // load one page at a time: building the scene and compiling shaders is heavy on a CPU-only machine
   const load = loading.then(async () => { await page.goto(`http://localhost:${PORT}/?render=1${SCALE < 1 ? `&rs=${SCALE}` : ''}`, { timeout: 180000 }); await page.evaluate(() => window.__ready); });
@@ -55,13 +56,13 @@ async function worker(w, a, b) {
       process.stdout.write(`\r${doneFrames}/${total - first} frames  ${rate.toFixed(2)} fps  ~${Math.round((total - first - doneFrames) / rate / 60)} min left   `);
     }
   }
-  enc.stdin.end(); await enc.done; await page.close();
+  enc.stdin.end(); await enc.done; await browser.close();
   return seg;
 }
 
 const n = Math.max(1, Math.min(WORKERS, total - first)), per = Math.ceil((total - first) / n);
 const segs = await Promise.all(Array.from({ length: n }, (_, w) => worker(w, first + w * per, Math.min(total, first + (w + 1) * per))));
-await browser.close(); server.close();
+server.close();
 
 writeFileSync(join(TMP, 'list.txt'), segs.map((s) => `file '${s}'`).join('\n'));
 const mux = ffmpeg(['-f', 'concat', '-safe', '0', '-i', join(TMP, 'list.txt'), '-ss', String(t0), '-t', String(t1 - t0), '-i', 'soundtrack.wav',
