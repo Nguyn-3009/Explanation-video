@@ -19,4 +19,10 @@ const prog = (a, b) => (t) => Math.min(1, Math.max(0, (seat(t) - seat(a)) / (sea
 const share = (h) => (1.58 + h) / 1.86, F0 = share(-0.15), F1 = share(-1), sink = prog(44.1, 49.75), rise = prog(56.05, 58.2);
 export const above = (t) => (t < 44.1 ? F0 : t < 50 ? F0 + (F1 - F0) * sink(t) : t < 56.05 ? F1 : F1 + (F0 - F1) * rise(t));
 export const FLOW = [{ a: 44.1, b: 49.75, dir: 1 }, { a: 56.05, b: 58.2, dir: -1 }];
-export const SOUNDS = [];
+// lever: it clicks as it is pulled; hiss: gas rushing through the open valve (as loud as the seat is fast); thunk: the little door shuts. big = the close-up of the valve
+export const SOUNDS = [
+  { k: 'lever', t: 0.80 }, { k: 'hiss', t: 1.25, d: 1.95 }, { k: 'thunk', t: 3.17 },
+  { k: 'lever', t: 43.22, big: 1 }, { k: 'hiss', t: 44.05, d: 5.65, big: 1 }, { k: 'thunk', t: 49.68, big: 1 },
+  { k: 'lever', t: 55.45 }, { k: 'hiss', t: 56.05, d: 1.85 }, { k: 'thunk', t: 57.90 },
+  { k: 'lever', t: 62.58 }, { k: 'hiss', t: 62.75, d: 1.80 }, { k: 'thunk', t: 64.56 },
+];
