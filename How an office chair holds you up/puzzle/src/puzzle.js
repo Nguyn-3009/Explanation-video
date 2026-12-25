@@ -1,11 +1,8 @@
 // The office chair puzzle: put the parts back into the column, then sit down and pull the lever.
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { V3, v, makeTextures, makeBackdrop, makeStudioEnv, makeGradePass, makeMaterials } from '../../src/studio.js';
-import { buildChair, K } from '../../src/chair.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { V3, v, makeBackdrop, makeStudioEnv } from '../../src/studio.js';
+import { buildChair, DETAIL, K } from '../../src/chair.js';
 import { WR } from '../../src/person.js';
 import { buildPersonLite } from './person-lite.js';
 import { sound } from './sound.js';
@@ -34,20 +31,40 @@ const CLIP = { plug: 'Where the plug goes', tube: 'What the tube does', valve: '
 const say = ([a, b]) => { if ($('head').textContent !== a) $('head').textContent = a; if ($('text').textContent !== b) $('text').textContent = b; };
 
 // ---------- picture ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; stage.prepend(renderer.domElement); const canvas = renderer.domElement;
-const scene = new THREE.Scene(); scene.background = makeBackdrop(); scene.backgroundIntensity = 1.6; scene.environment = makeStudioEnv(renderer, 0x86bcff, 3.6);
-const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 90), composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.55, 1.0)); composer.addPass(new OutputPass()); composer.addPass(makeGradePass());
-const key = new THREE.DirectionalLight(0xfff4ec, 1.8); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0005; key.shadow.radius = 6; const rimL = new THREE.DirectionalLight(0x5aa8ff, 1.3), rimR = new THREE.DirectionalLight(0x5aa8ff, 1.5); scene.add(key, key.target, rimL, rimL.target, rimR, rimR.target);
-const ch = buildChair(makeMaterials(makeTextures())), man = buildPersonLite(), G = ch.gas; scene.add(ch.root, man.root); man.show(0); man.solo.visible = false; ch.down.visible = ch.upA.visible = false;
-const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.5 })); floor.receiveShadow = true; scene.add(floor);
-ch.setOpen(90 * rad, 90 * rad, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: false, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.ACESFilmicToneMapping; stage.prepend(renderer.domElement); const canvas = renderer.domElement;
+const scene = new THREE.Scene(); scene.background = makeBackdrop(); scene.backgroundIntensity = 1.3; scene.environment = makeStudioEnv(renderer, 0x86bcff, 3.6);
+const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 90), key = new THREE.DirectionalLight(0xfff4ec, 1.5), rim = new THREE.DirectionalLight(0x5aa8ff, 1.5); scene.add(key, key.target, rim, rim.target);
 
-// quality steps down by itself when a phone cannot keep up
-let W = 1, H = 1, tier = 0, slow = 0, frames = 0; const LOCK = window.__tier;
-const fit = () => { W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); const r = Math.min(devicePixelRatio || 1, [touch ? 1.75 : 2, 1.25, 1][tier]); renderer.setPixelRatio(r); renderer.setSize(W, H); composer.setPixelRatio(r); composer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); };
+// ---------- made light for phones: coarser shapes, simple materials, and few, merged pieces ----------
+DETAIL.k = 0.4; DETAIL.dots = 800;
+const S = (o) => new THREE.MeshStandardMaterial(o), ch = buildChair({ chrome: S({ color: 0xdde2e7, metalness: 1, roughness: 0.14 }), graphite: S({ color: 0x3b434d, metalness: 0.4, roughness: 0.48 }) }), man = buildPersonLite(), G = ch.gas; ch.setOpen(90 * rad, 90 * rad, 0); ch.down.removeFromParent(); ch.upA.removeFromParent(); ch.root.updateMatrixWorld(true);
+const mats = new Map(), ids = new Map(), idOf = (o) => { if (!o) return 0; if (!ids.has(o)) ids.set(o, ids.size + 1); return ids.get(o); };
+const simple = (m) => {
+  const U = m.userData.U === ch.uS ? null : m.userData.U, glow = m === ch.brass, q = [m.color.getHex(), m.roughness, m.metalness, m.emissive.getHex(), m.emissiveIntensity, idOf(m.map), idOf(U), idOf(m.bumpMap), glow, U || m.map ? 2 : 0].join(); if (mats.has(q)) return mats.get(q);
+  const n = S({ color: m.color, roughness: m.roughness, metalness: m.metalness, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, map: m.map, emissiveMap: m.emissiveMap, side: U || m.map ? THREE.DoubleSide : THREE.FrontSide });
+  if (m.bumpMap) { n.map = m.bumpMap; n.color.multiplyScalar(1.5); } if (U) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; } if (glow) ch.brass = n; mats.set(q, n); return n;
+};
+function merge(group, stop = []) {
+  const by = new Map(), gone = [], inv = group.matrixWorld.clone().invert(); (function walk(o) { for (const c of o.children) { if (stop.includes(c)) continue; if (c.isMesh && c.material.isMeshStandardMaterial) { const m = simple(c.material); by.set(m, [...(by.get(m) || []), c]); gone.push(c); } walk(c); } })(group);
+  for (const c of gone) c.removeFromParent(); for (const [m, list] of by) { const geos = list.map((c) => { const g = c.geometry.index ? c.geometry.clone() : c.geometry.clone().setIndex([...Array(c.geometry.attributes.position.count).keys()]); for (const k in g.attributes) if (k !== 'position' && k !== 'normal' && !(k === 'uv' && m.map)) g.deleteAttribute(k); return g.applyMatrix4(inv.clone().multiply(c.matrixWorld)); }); group.add(new THREE.Mesh(mergeGeometries(geos), m)); }
+}
+for (const c of [ch.castors[2], ch.castors[3], ch.core, ch.tube, ch.door, ch.lev]) merge(c); merge(ch.base, [ch.core, ch.castors[2], ch.castors[3]]); merge(ch.seatAll, [ch.lev]);
+scene.add(ch.root, man.root); man.show(0); man.solo.visible = false;
+// these glow by adding light, so their colours are converted here (nothing is processed after drawing)
+const seen = new Set(); scene.traverse((o) => { const m = o.material; if (m?.isShaderMaterial && !seen.has(m) && seen.add(m) && m.fragmentShader.includes('gl_FragColor=')) m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, '\n#include <colorspace_fragment>\n}'); });
+const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(255,255,255,${(1 - i / 8) ** 2})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const shade = new THREE.Mesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft, color: 0x000000, transparent: true, opacity: 0.75, depthWrite: false })); shade.position.y = 0.01; scene.add(shade);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); halo.renderOrder = 7; scene.add(halo); const cold = new THREE.Color(0x0a4a9a), hot = new THREE.Color(0x9a3c08);
+
+// sharpness follows the speed of the device: it steps down until movement is smooth
+const SHARP = [1.5, 1.2, 0.95, 0.75]; let W = 1, H = 1, tier = 0, times = [], skip = 40, slower = 0, settled = window.__tier !== undefined;
+const fit = () => { W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(1.8e6 / (W * H)), 1.5) * SHARP[tier] / 1.5); renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); };
 new ResizeObserver(fit).observe(stage); fit();
-const pace = (dt) => { if (LOCK !== undefined || document.hidden || dt > 0.4) return; frames++; if (frames < 30) return; slow = lerp(slow, dt, 0.05); if (frames > 80 && slow > 0.030 && tier < 2) { tier++; frames = 0; slow = 0; if (tier === 2) renderer.shadowMap.enabled = false; scene.traverse((m) => { if (m.material) m.material.needsUpdate = true; }); fit(); } };
+function pace(dt) {
+  if (settled || document.hidden || dt > 0.25) return; if (skip > 0) { skip--; return; } times.push(dt); if (times.length < 45) return; const mid = times.sort((a, b) => a - b)[22]; times = []; skip = 12;
+  if (slower && mid > slower * 0.93) { tier--; settled = true; fit(); return; }   // less sharp did not help, so the limit is elsewhere (a battery saver, say): keep the better picture
+  if (mid > 0.0195 && tier < SHARP.length - 1) { slower = mid; tier++; fit(); } else slower = 0;
+}
 
 // ---------- the parts ----------
 const parts = {
@@ -60,7 +77,7 @@ let mode = 'build', h = -1, hTo = -1, T = 0, dragging = null, busy = false, last
 for (const k in parts) { const p = parts[k]; Object.assign(p, { id: k, off: v(0, 0, 0), s: 1, anim: null, ph: Math.random() * 6 }); const b = document.createElement('button'); b.type = 'button'; b.className = 'tag'; b.id = 'part-' + k; b.textContent = p.name; b.onclick = () => tryPart(p); $('tags').append(b); p.tag = b; }
 // outline of where the held part belongs
 const holoM = new THREE.ShaderMaterial({ uniforms: { uO: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vN,vV; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vV=-m.xyz; vN=normalMatrix*normal; gl_Position=projectionMatrix*m; }', fragmentShader: 'varying vec3 vN,vV; uniform float uO; void main(){ float f=1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor=vec4(vec3(.25,.65,1.)*(pow(f,1.6)*.8+.10)*uO,1.); }' });
-for (const k of ['plug', 'tube', 'valve', 'seat']) { const g = parts[k].g.clone(true); g.traverse((m) => { if (m.isMesh) { m.material = holoM; m.castShadow = m.receiveShadow = false; m.renderOrder = 40; m.customDepthMaterial = undefined; if (m.geometry.type === 'ShapeGeometry') m.visible = false; } }); g.visible = false; (inUp[k] ? ch.up : ch.base).add(g); parts[k].ghost = g; }
+for (const k of ['plug', 'tube', 'valve', 'seat']) { const g = parts[k].g.clone(true); g.traverse((m) => { if (m.isMesh) { m.material = holoM; m.renderOrder = 40; } }); g.visible = false; (inUp[k] ? ch.up : ch.base).add(g); parts[k].ghost = g; }
 
 // ---------- camera ----------
 const view = { h: 5.7, w: 3.3, y: 2.95, x: 0, yaw: -22, pitch: 6, top: 120, bot: 90 }, want = { ...view }, R = v(1, 0, 0), U = v(0, 1, 0), F = v(0, 0, 1), tgt = v(0, 3, 0); let turn = 0, turnTo = 0, full = 7;
@@ -69,8 +86,7 @@ const room = () => { want.top = Math.min(H * 0.3, head.offsetHeight - 22); want.
 function place(dt) {
   const k = 1 - Math.exp(-dt * 3.2); for (const q in want) view[q] = lerp(view[q], want[q], k); if (!spin) turnTo *= Math.exp(-dt * 0.8); turn = lerp(turn, turnTo, 1 - Math.exp(-dt * 12));
   const a = (view.yaw + turn) * rad, p = view.pitch * rad, free = Math.max(120, H - view.top - view.bot); full = Math.max(view.h * H / free, view.w * H / W); const dist = full / 2 / TAN; camera.setViewOffset(W, H, 0, H / 2 - view.top - free / 2, W, H); tgt.set(view.x * Math.cos(a), view.y, -view.x * Math.sin(a)); F.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)); camera.position.copy(tgt).addScaledVector(F, dist); camera.lookAt(tgt); camera.updateMatrixWorld(); R.setFromMatrixColumn(camera.matrixWorld, 0); U.setFromMatrixColumn(camera.matrixWorld, 1);
-  scene.environmentRotation.set(0, a, 0); const f = Math.max(0.5, dist / 6), sc = key.shadow.camera, s = 1.7 * f; sc.left = sc.bottom = -s; sc.right = sc.top = s; sc.near = 0.3 * f; sc.far = 14 * f; sc.updateProjectionMatrix(); key.shadow.normalBias = 0.006 * f;
-  const rel = (l, x, y, z) => { x *= f; y *= f; z *= f; l.target.position.copy(tgt); l.position.set(x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)).add(tgt); }; rel(key, -2.6, 4.4, 3.4); rel(rimL, -4, 2.2, -3.4); rel(rimR, 4, 2.0, -3.4);
+  scene.environmentRotation.set(0, a, 0); const rel = (l, x, y, z) => { l.target.position.copy(tgt); l.position.set(x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)).add(tgt); }; rel(key, -2.6, 4.4, 3.4); rel(rim, 4, 2.0, -3.4);
   // legs in front of the column open only while we look at the column up close
   const lw = clamp((9.5 - view.h) / 2) * 90; ch.setOpen(90 * rad, lw * rad, 0); for (const i of [2, 3]) { const c = ch.castors[i], q = 1 - ss(18, 34, lw); c.visible = q > 0.01; c.scale.setScalar(Math.max(0.01, q)); }
 }
@@ -93,22 +109,24 @@ function landed(p) { p.tag.hidden = true; say(SAY[p.id]); save(); if (p.id === '
 
 // ---------- gas ----------
 const N = G.N, dots = G.D.map((d, i) => ({ d, top: true, t0: null, dir: 1, L: 0.9, bx: 0, by: 0, bz: 0, w: Math.random(), i })); { for (const q of dots) { const a = Math.random() * 6.283, c = Math.random() * 2 - 1, r = Math.cbrt(Math.random()) * 0.36, s = Math.sqrt(1 - c * c); q.bx = r * s * Math.cos(a); q.by = r * c; q.bz = r * s * Math.sin(a); } }
-const shareAt = (hh) => clamp((1.58 + hh) / 1.86, 0, 1); let gasState = 'blob', gasT = 0, open = 0, heat = 0, fill = 0; const a3 = [0, 0, 0], b3 = [0, 0, 0];
+const shareAt = (hh) => clamp((1.58 + hh) / 1.86, 0, 1); let gasState = 'blob', gasT = 0, open = 0, heat = 0, fill = 0; const a3 = [0, 0, 0], b3 = [0, 0, 0], way = new Float32Array(27);
+function laneAt(d, z, o) { const s = Math.sin(d.lane), k = Math.cos(d.lane), y = K.ceil + h, b = K.floor + h, w = 0.4 * (d.lr - 0.172), P = (i, r, yy) => { way[i * 3] = r * s; way[i * 3 + 1] = yy; way[i * 3 + 2] = r * k; }; P(0, 0.088, y - 0.03); P(1, 0.058, y + 0.004); P(2, 0.046, y + 0.05); P(3, 0.062, y + 0.09 + w); P(4, 0.150, y + 0.09 + w); P(5, d.lr, y + 0.075); P(6, d.lr, b + 0.06); P(7, 0.150, b + 0.032); P(8, 0.10, b + 0.04); const c = G.cum; let j = 0; while (j < 7 && z > c[j + 1]) j++; const t = clamp((z - c[j]) / (c[j + 1] - c[j])); for (let n = 0; n < 3; n++) o[n] = lerp(way[j * 3 + n], way[j * 3 + 3 + n], t); }
 function settle() { const n = Math.round(shareAt(h) * N); dots.forEach((q, i) => { q.top = G.D[i].s < n / N; q.t0 = null; }); }
 function pour(p) { busy = true; const leak = !placed.has('valve'), hov = v(0, 4.0 + 0.62, 0); fly(p, [[hov, 0.6]], () => { settle(); gasState = leak ? 'leak' : 'fill'; gasT = 0; sound.hiss(leak ? 2.4 : 1.4, leak ? 0.16 : 0.1); if (leak) after(1.2, () => say(NO.escape)); }); }
-function flow() { if (open < 0.4) return; let top = 0; for (const q of dots) if (q.t0 === null ? q.top : q.dir < 0) top++; let need = Math.round(shareAt(h) * N) - top; const dir = need < 0 ? 1 : -1; need = Math.min(40, Math.abs(need)); for (let k = 0, i = Math.random() * N | 0; k < N && need > 0; k++, i = (i + 7) % N) { const q = dots[i]; if (q.t0 === null && q.top === dir > 0) { q.t0 = T + 0.3 + Math.random() * 0.12; q.dir = dir; need--; } } }
+function flow(dt) { if (open < 0.4) return; let top = 0; for (const q of dots) if (q.t0 === null ? q.top : q.dir < 0) top++; let need = Math.round(shareAt(h) * N) - top; const dir = need < 0 ? 1 : -1; need = Math.min(Math.ceil(dt * 1.6 * N), Math.abs(need)); for (let k = 0, i = Math.random() * N | 0; k < N && need > 0; k++, i = (i + 7) % N) { const q = dots[i]; if (q.t0 === null && q.top === dir > 0) { q.t0 = T + 0.3 + Math.random() * 0.12; q.dir = dir; need--; } } }
 function gas(dt) {
-  gasT += dt; const pp = G.pp, pc = G.pc, bc = parts.gas.off, ha = heat; G.U.uH.value.set(ha, 0); G.U.uO.value = 1; G.U.uPx.value = renderer.domElement.height / 2 / TAN * (full > 12 ? 1.5 : 1.25);
-  const run = gasState === 'fill' || gasState === 'leak'; fill = gasState === 'in' ? 1 : gasState === 'fill' ? ss(0.3, 1.5, gasT) : gasState === 'leak' ? ss(0.3, 0.9, gasT) * (1 - ss(1.0, 1.7, gasT)) : 0; ch.volA.visible = ch.volB.visible = fill > 0.003; ch.volA.material.uniforms.uK.value = ch.volB.material.uniforms.uK.value = fill; ch.glass.visible = placed.has('tube'); ch.glass.material.uniforms.uO.value = 0.9; G.span(h); if (gasState === 'in') flow();
+  gasT += dt; const pp = G.pp, pc = G.pc, bc = parts.gas.off, ha = heat; G.U.uH.value.set(ha, 0); G.U.uO.value = 1; G.U.uPx.value = renderer.domElement.height / 2 / TAN * (full > 12 ? 1.9 : 1.6);
+  const run = gasState === 'fill' || gasState === 'leak'; fill = gasState === 'in' ? 1 : gasState === 'fill' ? ss(0.3, 1.5, gasT) : gasState === 'leak' ? ss(0.3, 0.9, gasT) * (1 - ss(1.0, 1.7, gasT)) : 0; ch.volA.visible = ch.volB.visible = fill > 0.003; ch.volA.material.uniforms.uK.value = ch.volB.material.uniforms.uK.value = fill; ch.glass.visible = placed.has('tube'); ch.glass.material.uniforms.uO.value = 0.9; G.span(h); if (gasState === 'in') flow(dt);
   const mouth = K.ceil + h + 0.62; for (let i = 0; i < N; i++) { const q = dots[i], d = q.d; let x, y, z, hot = 0;
     const tw = T * (0.25 + 0.2 * q.w), cs = Math.cos(tw), sn = Math.sin(tw), wob = 1 + 0.10 * Math.sin(T * 1.7 + q.w * 9), Bx = bc.x + (q.bx * cs - q.bz * sn) * wob, By = bc.y + q.by * wob, Bz = bc.z + (q.bx * sn + q.bz * cs) * wob;
     if (gasState === 'blob') { x = Bx; y = By; z = Bz; }
     else if (run) { G.home(d, T, q.top, h, a3); const u = clamp((gasT - q.w * 0.8) / 0.7), e = Math.min(1, u * 2), f = Math.max(0, u * 2 - 1); x = lerp(lerp(Bx, 0.03 * q.bx, e), a3[0], f); y = lerp(lerp(By, mouth - 0.3, e), a3[1], f); z = lerp(lerp(Bz, 0.03 * q.bz, e), a3[2], f);
       if (gasState === 'leak') { const o = clamp((gasT - 1.0 - q.w * 0.8) / 1.0), o1 = Math.min(1, o * 2.5), o2 = Math.max(0, (o - 0.4) / 0.6), bk = ss(2.7, 3.5, gasT); if (o > 0) { const lx = q.bx * 5.5 * o2 * R.x, ly = 3.4 * o2 * (0.5 + 0.5 * q.w), lz = q.bx * 5.5 * o2 * R.z; x = lerp(x, 0, o1) + lx; y = lerp(y, mouth - 0.3, o1) + ly; z = lerp(z, 0, o1) + lz; } if (bk > 0) { const l = LP; x = lerp(x, l.x + Bx - bc.x, bk); y = lerp(y, l.y + By - bc.y, bk); z = lerp(z, l.z + Bz - bc.z, bk); } } }
     else if (q.t0 === null || T < q.t0 - 0.3) { G.home(d, T, q.top, h, a3); [x, y, z] = a3; hot = q.top ? ha : 0; }
-    else { const e = (T - q.t0) / q.L, w = G.lane(d, h), cc = q.dir > 0 ? G.cum : G.cum.map((_, n) => 1 - G.cum[8 - n]); if (q.dir < 0) w.reverse(); const u = clamp(e); let j = 0; while (j < 7 && u > cc[j + 1]) j++; const t = clamp((u - cc[j]) / (cc[j + 1] - cc[j])); x = lerp(w[j][0], w[j + 1][0], t); y = lerp(w[j][1], w[j + 1][1], t); z = lerp(w[j][2], w[j + 1][2], t);
+    else { const e = (T - q.t0) / q.L, u = clamp(e); laneAt(d, q.dir > 0 ? u : 1 - u, a3); x = a3[0]; y = a3[1]; z = a3[2];
       const pre = e < 0 ? ss(-0.33, 0, e) : 1, post = ss(1, 1.33, e); if (pre < 1) { G.home(d, T, q.dir > 0, h, b3); x = lerp(b3[0], x, pre); y = lerp(b3[1], y, pre); z = lerp(b3[2], z, pre); } if (post > 0) { G.home(d, T, q.dir < 0, h, b3); x = lerp(x, b3[0], post); y = lerp(y, b3[1], post); z = lerp(z, b3[2], post); } hot = ha * (q.dir > 0 ? 1 - u : u); if (e > 1.34) { q.top = q.dir < 0; q.t0 = null; } }
     pp[i * 3] = x; pp[i * 3 + 1] = y; pp[i * 3 + 2] = z; pc[i * 2] = hot; }
+  halo.position.set(0, (K.plug + K.ceil + h) / 2, 0); halo.scale.set(1.5, 3.1 + h, 1); halo.material.color.lerpColors(cold, hot, Math.min(1, ha / 0.62)).multiplyScalar(0.55); halo.material.opacity = fill; halo.visible = fill > 0.01;
   G.pg.attributes.position.needsUpdate = G.pg.attributes.aC.needsUpdate = true;
   if (gasState === 'fill' && gasT > 1.6) { gasState = 'in'; placed.add('gas'); hTo = 0; busy = false; sound.whoosh(); landed(parts.gas); after(1.75, () => sound.thunk(0.8)); after(4.2, startSeat); }
   if (gasState === 'leak' && gasT > 3.55) { gasState = 'blob'; bc.copy(LP); busy = false; }
@@ -171,12 +189,14 @@ function step(dt) {
   if (mode === 'play') play(dt); else if (h !== hTo) { h += clamp(hTo - h, -dt * 1.1, dt * 0.62); }
   if (mode === 'play' && man01 === 0 && bounce) { sagV = bounce; bounce = 0; }
   ch.up.position.y = h; ch.lev.rotation.z = -0.132 * lev;
-  for (const k in parts) { const p = parts[k], b = p.id; if (placed.has(k)) p.off.set(0, 0, 0); else if (dragging?.p === p) { if (dragging.to) { mid(p, tw).lerp(dragging.to, 1 - Math.exp(-dt * 22)); putMid(p, tw); } } else if (p.anim) { const a = p.anim; a.t += dt / a.d[a.i]; const u = clamp(a.t), e = u * u * (3 - 2 * u); putMid(p, tw.copy(a.pts[a.i]).lerp(a.pts[a.i + 1], e)); if (a.t >= 1) { a.t = 0; if (++a.i >= a.d.length) { p.anim = null; a.then?.(); } } } else if (!(b === 'gas' && gasState !== 'blob')) putMid(p, loose(p, tw));
+  for (const k in parts) { const p = parts[k], b = p.id; if (placed.has(k)) p.off.set(0, 0, 0); else if (dragging?.p === p) { if (dragging.to) { mid(p, tw).lerp(dragging.to, 1 - Math.exp(-dt * 60)); putMid(p, tw); } } else if (p.anim) { const a = p.anim; a.t += dt / a.d[a.i]; const u = clamp(a.t), e = u * u * (3 - 2 * u); putMid(p, tw.copy(a.pts[a.i]).lerp(a.pts[a.i + 1], e)); if (a.t >= 1) { a.t = 0; if (++a.i >= a.d.length) { p.anim = null; a.then?.(); } } } else if (!(b === 'gas' && gasState !== 'blob')) putMid(p, loose(p, tw));
     const far = clamp(mid(p, tw).sub(homeOf(p)).length() / 0.9), size = 1 + ((p.big || 1) - 1) * (placed.has(k) ? 0 : far); p.s = size; if (b !== 'gas') { p.g.scale.setScalar(size); p.g.position.copy(p.off).addScaledVector(p.c, 1 - size); if (b === 'valve') p.g.position.y -= 0.072 * open; if (b === 'seat') p.g.visible = mode !== 'build'; }
-    if (p.ghost) p.ghost.visible = dragging?.p === p; if (!p.tag.hidden) { const m = loose(p, tw, true); m.y -= p.half * size + (b === 'seat' ? 0.2 : 0.12); const [x, y] = px(m); p.tag.style.transform = `translate(-50%,0) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.tag.style.opacity = dragging?.p === p || p.anim || b === 'gas' && gasState !== 'blob' ? 0 : 1; } }
+    if (p.ghost) p.ghost.visible = dragging?.p === p; if (!p.tag.hidden) { const m = loose(p, tw, true); m.y -= p.half * size + (b === 'seat' ? 0.2 : 0.12); const [x, y] = px(m); const at = `translate(-50%,0) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`, op = dragging?.p === p || p.anim || b === 'gas' && gasState !== 'blob' ? 0 : 1; if (at !== p.at) p.tag.style.transform = p.at = at; if (op !== p.op) p.tag.style.opacity = p.op = op; } }
   holoM.uniforms.uO.value = 0.75 + 0.25 * Math.sin(T * 5); ch.brass.emissiveIntensity = 0.12 + 0.3 * open; gas(dt);
 }
-const draw = () => { if (tier < 2) composer.render(); else renderer.render(scene, camera); };
+const draw = () => renderer.render(scene, camera);
+// draw everything once behind the loading screen, so nothing has to be prepared in the middle of the game
+function warm() { const was = []; scene.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); draw(); for (const [o, a, b] of was) { o.visible = a; o.frustumCulled = b; } draw(); }
 function loop(t) { const dt = (t - prev) / 1000; prev = t; if (film.hidden) { step(Math.min(0.05, dt)); draw(); pace(dt); } requestAnimationFrame(loop); }
-function boot(d) { for (const k in parts) putMid(parts[k], loose(parts[k])); say(SAY.start); restore(d); ui(); for (let i = 0; i < 3; i++) step(0.001); draw(); $('load').remove(); document.body.classList.add('ready'); window.__puzzle = { step, draw, tryPart: (k) => tryPart(parts[k]), get state() { return { mode, h, base, placed: [...placed], goals: { ...goals }, finished, busy, tier, gasState, top: dots.filter((q) => q.top).length }; } }; if (!window.__manual) requestAnimationFrame((t) => { prev = t; loop(t); }); }
+function boot(d) { for (const k in parts) putMid(parts[k], loose(parts[k])); say(SAY.start); restore(d); ui(); for (let i = 0; i < 3; i++) step(0.001); warm(); $('load').remove(); document.body.classList.add('ready'); window.__puzzle = { step, draw, tryPart: (k) => tryPart(parts[k]), get state() { return { mode, h, base, placed: [...placed], goals: { ...goals }, finished, busy, tier, gasState, top: dots.filter((q) => q.top).length }; } }; if (!window.__manual) requestAnimationFrame((t) => { prev = t; loop(t); }); }
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
