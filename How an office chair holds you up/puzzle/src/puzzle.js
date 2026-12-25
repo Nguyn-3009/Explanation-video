@@ -56,14 +56,19 @@ const soft = (() => { const c = document.createElement('canvas'); c.width = c.he
 const shade = new THREE.Mesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft, color: 0x000000, transparent: true, opacity: 0.75, depthWrite: false })); shade.position.y = 0.01; scene.add(shade);
 const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })); halo.renderOrder = 7; scene.add(halo); const cold = new THREE.Color(0x0a4a9a), hot = new THREE.Color(0x9a3c08);
 
-// sharpness follows the speed of the device: it steps down until movement is smooth
-const SHARP = [1.5, 1.2, 0.95, 0.75]; let W = 1, H = 1, tier = 0, times = [], skip = 40, slower = 0, settled = window.__tier !== undefined;
+// sharpness follows the speed of the device: tune() finds it behind the loading screen, pace() only lowers it later if needed
+const SHARP = [1.5, 1.2, 0.95, 0.75, 0.6], LAST = SHARP.length - 1, SMOOTH = 0.0195; let W = 1, H = 1, tier = 0, times = [], settled = window.__tier !== undefined;
 const fit = () => { W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(1.8e6 / (W * H)), 1.5) * SHARP[tier] / 1.5); renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); };
 new ResizeObserver(fit).observe(stage); fit();
-function pace(dt) {
-  if (settled || document.hidden || dt > 0.25) return; if (skip > 0) { skip--; return; } times.push(dt); if (times.length < 45) return; const mid = times.sort((a, b) => a - b)[22]; times = []; skip = 12;
-  if (slower && mid > slower * 0.93) { tier--; settled = true; fit(); return; }   // less sharp did not help, so the limit is elsewhere (a battery saver, say): keep the better picture
-  if (mid > 0.0195 && tier < SHARP.length - 1) { slower = mid; tier++; fit(); } else slower = 0;
+const median = (q) => q.sort((a, b) => a - b)[q.length >> 1];
+function pace(dt) { if (settled || document.hidden || dt > 0.25) return; times.push(dt); if (times.length < 24) return; const m = median(times); times = []; if (m > SMOOTH + 0.002 && tier < LAST) { tier++; fit(); } }
+const frame = () => new Promise((ok) => requestAnimationFrame(ok));
+// plays the heaviest picture of the game unseen, from the least sharp up, and keeps the sharpest one that is still smooth
+async function tune() {
+  if (settled) return; const t0 = performance.now(), seat = parts.seat.g; Object.assign(view, SHOT.near); place(0); man.show(1); man.solo.visible = seat.visible = true; seat.position.set(0, 0, 0); ch.up.position.y = 0;
+  const time = async (k) => { tier = k; fit(); let a = await frame(), n = 0, q = []; const from = a; while (q.length < 10 && (a - from < 380 || q.length < 3)) { gas(0.016); draw(); const b = await frame(), d = (b - a) / 1000; a = b; if (n++ > 1 && d < 0.5) q.push(d); if (n > 14) break; } return q.length ? median(q) : 1; };
+  let best = LAST; const low = await time(LAST); if (low <= SMOOTH) { while (best > 0 && performance.now() - t0 < 2200 && await time(best - 1) <= SMOOTH) best--; } else if (await time(1) < low * 1.08) { best = 1; settled = true; }   // equally slow when sharp: the device holds its screen back (battery saver), so keep it sharp
+  tier = best; fit(); man.show(0); man.solo.visible = false; Object.assign(view, SHOT.build);
 }
 
 // ---------- the parts ----------
@@ -112,7 +117,7 @@ const N = G.N, dots = G.D.map((d, i) => ({ d, top: true, t0: null, dir: 1, L: 0.
 const shareAt = (hh) => clamp((1.58 + hh) / 1.86, 0, 1); let gasState = 'blob', gasT = 0, open = 0, heat = 0, fill = 0; const a3 = [0, 0, 0], b3 = [0, 0, 0], way = new Float32Array(27);
 function laneAt(d, z, o) { const s = Math.sin(d.lane), k = Math.cos(d.lane), y = K.ceil + h, b = K.floor + h, w = 0.4 * (d.lr - 0.172), P = (i, r, yy) => { way[i * 3] = r * s; way[i * 3 + 1] = yy; way[i * 3 + 2] = r * k; }; P(0, 0.088, y - 0.03); P(1, 0.058, y + 0.004); P(2, 0.046, y + 0.05); P(3, 0.062, y + 0.09 + w); P(4, 0.150, y + 0.09 + w); P(5, d.lr, y + 0.075); P(6, d.lr, b + 0.06); P(7, 0.150, b + 0.032); P(8, 0.10, b + 0.04); const c = G.cum; let j = 0; while (j < 7 && z > c[j + 1]) j++; const t = clamp((z - c[j]) / (c[j + 1] - c[j])); for (let n = 0; n < 3; n++) o[n] = lerp(way[j * 3 + n], way[j * 3 + 3 + n], t); }
 function settle() { const n = Math.round(shareAt(h) * N); dots.forEach((q, i) => { q.top = G.D[i].s < n / N; q.t0 = null; }); }
-function pour(p) { busy = true; const leak = !placed.has('valve'), hov = v(0, 4.0 + 0.62, 0); fly(p, [[hov, 0.6]], () => { settle(); gasState = leak ? 'leak' : 'fill'; gasT = 0; sound.hiss(leak ? 2.4 : 1.4, leak ? 0.16 : 0.1); if (leak) after(1.2, () => say(NO.escape)); }); }
+function pour(p) { busy = true; const leak = !placed.has('valve'), hov = v(0, 4.0 + 0.62, 0); fly(p, [[hov, 0.6]], () => { settle(); gasState = leak ? 'leak' : 'fill'; gasT = 0; sound.hiss(leak ? 2.4 : 1.4, leak ? 0.4 : 0.28); if (leak) after(1.2, () => say(NO.escape)); }); }
 function flow(dt) { if (open < 0.4) return; let top = 0; for (const q of dots) if (q.t0 === null ? q.top : q.dir < 0) top++; let need = Math.round(shareAt(h) * N) - top; const dir = need < 0 ? 1 : -1; need = Math.min(Math.ceil(dt * 1.6 * N), Math.abs(need)); for (let k = 0, i = Math.random() * N | 0; k < N && need > 0; k++, i = (i + 7) % N) { const q = dots[i]; if (q.t0 === null && q.top === dir > 0) { q.t0 = T + 0.3 + Math.random() * 0.12; q.dir = dir; need--; } } }
 function gas(dt) {
   gasT += dt; const pp = G.pp, pc = G.pc, bc = parts.gas.off, ha = heat; G.U.uH.value.set(ha, 0); G.U.uO.value = 1; G.U.uPx.value = renderer.domElement.height / 2 / TAN * (full > 12 ? 1.9 : 1.6);
@@ -165,7 +170,8 @@ const unwatch = () => { vid.pause(); vid.removeAttribute('src'); vid.load(); fil
 vid.addEventListener('error', () => { if (vid.getAttribute('src')) $('film-no').hidden = false; }); $('close').onclick = unwatch; film.addEventListener('click', (e) => { if (e.target === film) unwatch(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !film.hidden) unwatch(); });
 $('stuck').onclick = () => watch(mode === 'play' ? (!goals.sit ? 'sit' : !goals.sink ? 'sink' : 'rise') : next()); $('full').onclick = () => watch('full');
 $('again').onclick = () => { waits = []; placed.clear(); mode = 'build'; finished = sit = held = false; was = ''; for (const k in goals) goals[k] = false; man01 = hand = lev = open = heat = base = sag = sagV = vel = 0; h = hTo = -1; gasState = 'blob'; busy = false; man.show(0); man.solo.visible = false; for (const k in parts) { parts[k].anim = null; putMid(parts[k], loose(parts[k])); } shot('build'); say(SAY.start); save(); ui(); };
-$('mute').onclick = () => { const m = sound.toggle(); $('mute').textContent = m ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', !m); };
+$('mute').onclick = () => { const m = sound.toggle(); $('mute').textContent = m ? 'Sound: off' : 'Sound: on'; $('mute').setAttribute('aria-pressed', !m); if (!m) sound.click(); };
+for (const q of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(q, () => sound.wake(), { capture: true, passive: true });   // phones allow sound only from some of these, so try them all
 
 // ---------- dragging: a part, or the view ----------
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(), pt = new V3(), q3 = new V3(); let spin = null; const tw0 = v(0, 3, 0);
@@ -198,5 +204,5 @@ const draw = () => renderer.render(scene, camera);
 // draw everything once behind the loading screen, so nothing has to be prepared in the middle of the game
 function warm() { const was = []; scene.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); draw(); for (const [o, a, b] of was) { o.visible = a; o.frustumCulled = b; } draw(); }
 function loop(t) { const dt = (t - prev) / 1000; prev = t; if (film.hidden) { step(Math.min(0.05, dt)); draw(); pace(dt); } requestAnimationFrame(loop); }
-function boot(d) { for (const k in parts) putMid(parts[k], loose(parts[k])); say(SAY.start); restore(d); ui(); for (let i = 0; i < 3; i++) step(0.001); warm(); $('load').remove(); document.body.classList.add('ready'); window.__puzzle = { step, draw, tryPart: (k) => tryPart(parts[k]), get state() { return { mode, h, base, placed: [...placed], goals: { ...goals }, finished, busy, tier, gasState, top: dots.filter((q) => q.top).length }; } }; if (!window.__manual) requestAnimationFrame((t) => { prev = t; loop(t); }); }
+async function boot(d) { for (const k in parts) putMid(parts[k], loose(parts[k])); say(SAY.start); restore(d); ui(); for (let i = 0; i < 3; i++) step(0.001); warm(); sound.ready(); await tune(); for (let i = 0; i < 3; i++) step(0.001); draw(); $('load').remove(); document.body.classList.add('ready'); window.__puzzle = { step, draw, tryPart: (k) => tryPart(parts[k]), sound, get state() { return { mode, h, base, placed: [...placed], goals: { ...goals }, finished, busy, tier, gasState, top: dots.filter((q) => q.top).length }; } }; if (!window.__manual) requestAnimationFrame((t) => { prev = t; loop(t); }); }
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
